@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Info Persiapan Pernikahan (View-Only) — Anjarghee Invitation</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="app-shell" style="margin-left:auto;margin-right:auto;max-width:960px;padding:24px 16px 64px;">
+    <div id="loadingBox" class="card" style="text-align:center;">Memuat data persiapan...</div>
+    <div id="errorBox" class="card hidden" style="text-align:center;color:var(--danger);">
+      Link tidak valid atau sudah tidak aktif. Silakan minta link terbaru dari pengantin.
+    </div>
+
+    <div id="contentBox" class="hidden">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-eyebrow">Mode View-Only Keluarga &amp; WO</div>
+            <div class="hero-couple serif" id="sCouple">-</div>
+            <div style="font-size:12px;color:#e4ded0;margin-top:4px;" id="sDate">-</div>
+          </div>
+          <span class="chip chip-gold">Nominal Disembunyikan</span>
+        </div>
+      </div>
+
+      <div class="subtab-row">
+        <button class="subtab-btn active" onclick="showShareTab('rundown', this)">Rundown &amp; Panitia</button>
+        <button class="subtab-btn" onclick="showShareTab('checklist', this)">Timeline &amp; Tugas</button>
+        <button class="subtab-btn" onclick="showShareTab('vendor', this)">Vendor</button>
+        <button class="subtab-btn" onclick="showShareTab('tamu', this)">Daftar Tamu</button>
+        <button class="subtab-btn" onclick="showShareTab('dresscode', this)">Dresscode</button>
+      </div>
+
+      <div id="st-rundown" class="card"><div class="card-title" style="margin-bottom:12px;">Susunan Acara &amp; PIC</div><div class="table-wrap" id="tbRundown"></div></div>
+      <div id="st-checklist" class="card hidden"><div class="card-title" style="margin-bottom:12px;">Timeline &amp; Checklist</div><div class="table-wrap" id="tbChecklist"></div></div>
+      <div id="st-vendor" class="card hidden"><div class="card-title" style="margin-bottom:12px;">Daftar Vendor &amp; Kontak</div><div class="table-wrap" id="tbVendor"></div></div>
+      <div id="st-tamu" class="card hidden"><div class="card-title" style="margin-bottom:12px;">Daftar Tamu &amp; Estimasi Pax</div><div class="table-wrap" id="tbTamu"></div></div>
+      <div id="st-dresscode" class="card hidden"><div class="card-title" style="margin-bottom:12px;">Dresscode &amp; Seragam</div><div class="table-wrap" id="tbDresscode"></div></div>
+    </div>
+
+    <footer class="site-footer">
+      Dikembangkan oleh <a href="https://anjarghee.invit.id/" target="_blank" rel="noopener">Anjarghee Invitation</a>
+    </footer>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    function showShareTab(tab, btn) {
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['rundown','checklist','vendor','tamu','dresscode'].forEach(t => document.getElementById('st-' + t).classList.toggle('hidden', t !== tab));
+    }
+
+    async function loadShare() {
+      const token = new URLSearchParams(location.search).get('token');
+      if (!token) { document.getElementById('loadingBox').classList.add('hidden'); document.getElementById('errorBox').classList.remove('hidden'); return; }
+      const { data, error } = await supabaseClient.rpc('get_shared_wedding', { p_token: token });
+      document.getElementById('loadingBox').classList.add('hidden');
+      if (error || !data) { document.getElementById('errorBox').classList.remove('hidden'); return; }
+
+      document.getElementById('contentBox').classList.remove('hidden');
+      document.getElementById('sCouple').textContent = data.couple_name;
+      if (data.wedding_date) {
+        document.getElementById('sDate').textContent = new Date(data.wedding_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      }
+
+      document.getElementById('tbRundown').innerHTML = data.rundown.length ? `<table class="data-table"><thead><tr><th>Waktu</th><th>Sesi</th><th>Kegiatan</th><th>PIC</th><th>Lokasi</th></tr></thead><tbody>${data.rundown.map(r => `<tr><td>${esc((r.start_time||'').slice(0,5))}–${esc((r.end_time||'').slice(0,5))}</td><td><span class="chip chip-gold">${esc(r.session_name)}</span></td><td><strong>${esc(r.activity)}</strong></td><td>${esc(r.pic_name||'-')}</td><td>${esc(r.location||'-')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada rundown.</div>';
+      document.getElementById('tbChecklist').innerHTML = data.checklists.length ? `<table class="data-table"><thead><tr><th>Fase</th><th>Tugas</th><th>PIC</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${data.checklists.map(c => `<tr><td>${esc(c.phase)}</td><td><strong>${esc(c.title)}</strong></td><td>${esc(c.pic)}</td><td><span class="chip ${c.status==='Selesai'?'chip-ok':(c.status==='Proses'?'chip-warn':'')}">${esc(c.status)}</span></td><td>${esc(c.notes||'-')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada checklist.</div>';
+      document.getElementById('tbVendor').innerHTML = data.vendors.length ? `<table class="data-table"><thead><tr><th>Vendor</th><th>Kategori</th><th>Kontak WA</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${data.vendors.map(v => { const wa = v.wa_number ? `https://wa.me/${v.wa_number.replace(/\D/g,'').replace(/^0/,'62')}` : ''; return `<tr><td><strong>${esc(v.name)}</strong></td><td>${esc(v.category_name)}</td><td>${wa ? `<a href="${wa}" target="_blank" rel="noopener">Chat WA</a>` : '-'}</td><td><span class="chip">${esc(v.status)}</span></td><td>${esc(v.notes||'-')}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty-state">Belum ada vendor.</div>';
+      document.getElementById('tbTamu').innerHTML = data.guests.length ? `<table class="data-table"><thead><tr><th>Nama Tamu</th><th>Pihak</th><th>Undangan</th><th class="td-num">Pax</th></tr></thead><tbody>${data.guests.map(g => `<tr><td><strong>${esc(g.name)}</strong></td><td>${esc(g.side)}</td><td>${esc(g.invitation_type)}</td><td class="td-num">${g.pax_estimate} org</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada daftar tamu.</div>';
+      document.getElementById('tbDresscode').innerHTML = data.dresscodes.length ? `<table class="data-table"><thead><tr><th>Kelompok</th><th>Warna / Tema</th><th class="td-num">Jumlah</th><th>Catatan</th></tr></thead><tbody>${data.dresscodes.map(d => `<tr><td><strong>${esc(d.group_name)}</strong></td><td>${esc(d.color_theme||'-')}</td><td class="td-num">${d.fabric_qty} pcs</td><td>${esc(d.size_notes||'-')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada dresscode.</div>';
+    }
+    loadShare();
+  </script>
+</body>
+</html>

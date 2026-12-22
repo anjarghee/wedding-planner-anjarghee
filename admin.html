@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Superadmin — Anjarghee Invitation</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .admin-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .ws-search {
+      width: 100%;
+      max-width: 320px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .detail-box {
+      background: #fdfcfa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .detail-box .lbl {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .detail-box .val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR AKSES DITOLAK / BELUM LOGIN -->
+  <div id="deniedView" class="auth-wrapper hidden">
+    <div class="auth-card" style="text-align:center;">
+      <div class="brand-eyebrow">Akses Terbatas</div>
+      <h1 class="brand-title serif" style="margin-bottom:8px;">Superadmin Only</h1>
+      <p id="deniedMsg" class="brand-subtitle" style="margin-bottom:20px;">
+        Halaman ini hanya dapat diakses oleh akun Superadmin Anjarghee Invitation.
+      </p>
+      <a href="index.html" class="btn btn-primary">Kembali ke Aplikasi</a>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SUPERADMIN -->
+  <div id="adminView" class="admin-wrap hidden">
+    <header class="topbar">
+      <div>
+        <div class="brand-eyebrow" style="text-align:left;margin-bottom:2px;">Superadmin Panel</div>
+        <div class="topbar-title serif">Anjarghee Invitation</div>
+        <div class="topbar-meta" id="adminMeta">Memuat...</div>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" class="btn btn-outline btn-sm">Ke Aplikasi</a>
+        <button class="btn btn-outline btn-sm" onclick="handleLogout()">Keluar</button>
+      </div>
+    </header>
+
+    <!-- STATISTIK -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Pasangan</div>
+        <div class="stat-value" id="statWsCount">0</div>
+        <div class="stat-sub">Workspace aktif</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Pengguna</div>
+        <div class="stat-value" id="statMemberCount">0</div>
+        <div class="stat-sub">Akun terhubung</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Realisasi</div>
+        <div class="stat-value" id="statGlobalSpent">Rp0</div>
+        <div class="stat-sub">Semua workspace</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Status Sistem</div>
+        <div class="stat-value" id="statSystemMode" style="font-size:16px;">Online</div>
+        <div class="stat-sub" id="statSystemSub">Normal</div>
+      </div>
+    </div>
+
+    <!-- SUBTAB ADMIN -->
+    <div class="admin-tabs">
+      <button class="subtab-btn active" onclick="switchAdminTab('workspaces', this)">Daftar Pasangan</button>
+      <button class="subtab-btn" onclick="switchAdminTab('settings', this)">Pengaturan Global &amp; Donasi</button>
+    </div>
+
+    <!-- TAB 1: DAFTAR WORKSPACES -->
+    <section id="tab-workspaces">
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <div class="card-title">Daftar Workspace Pasangan</div>
+          <input type="text" id="wsSearchInput" class="form-input ws-search" placeholder="Cari nama pasangan atau kode..." oninput="renderWorkspaces()" />
+        </div>
+        <div id="workspaceList">
+          <div class="empty-state">Memuat data pasangan...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PENGATURAN GLOBAL -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Pengaturan Aplikasi, Donasi &amp; Maintenance</div>
+        </div>
+        <div id="settingsAlert"></div>
+        <form id="settingsForm" onsubmit="saveSettings(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Nama Brand</label>
+              <input class="form-input" type="text" id="setBrandName" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Link Brand / Katalog</label>
+              <input class="form-input" type="url" id="setBrandUrl" placeholder="https://anjarghee.invit.id/" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Nomor DANA</label>
+              <input class="form-input" type="text" id="setDanaNumber" placeholder="082314645425" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Pemilik DANA</label>
+              <input class="form-input" type="text" id="setDanaName" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pesan Donasi Sukarela</label>
+            <textarea class="form-input" id="setDonationMsg" rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Banner Pengumuman Global (kosongkan jika tidak ada)</label>
+            <input class="form-input" type="text" id="setAnnouncement" placeholder="Contoh: Update baru! Kini tersedia fitur Daftar Tamu & Rundown." />
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--ink);">Mode Maintenance</div>
+              <div style="font-size:12px;color:var(--ink-muted);">Jika aktif, pengguna biasa akan melihat layar pemeliharaan (Superadmin tetap bisa masuk).</div>
+            </div>
+            <input type="checkbox" id="setMaintenanceMode" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pesan Layar Maintenance</label>
+            <textarea class="form-input" id="setMaintenanceMsg" rows="2" placeholder="Kami sedang melakukan pembaruan singkat. Silakan coba beberapa saat lagi."></textarea>
+          </div>
+
+          <button id="saveSettingsBtn" type="submit" class="btn btn-primary">Simpan Pengaturan Global</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      Panel Pengelola &middot; <a href="https://anjarghee.invit.id/" target="_blank" rel="noopener">Anjarghee Invitation</a>
+    </footer>
+  </div>
+
+  <!-- MODAL DETAIL WORKSPACE -->
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDetail()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="card-title" id="detailTitle">Detail Workspace</div>
+        <button class="modal-close" onclick="closeDetail()">&times;</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const adminState = {
+      user: null,
+      workspaces: [],
+      members: [],
+      tx: [],
+      rab: [],
+      checklists: [],
+      guests: [],
+      vendors: [],
+      settings: null
+    };
+
+    const formatRp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.admin-tabs .subtab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-workspaces').classList.toggle('hidden', tab !== 'workspaces');
+      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
+    }
+
+    function showDenied(msg) {
+      document.getElementById('deniedMsg').textContent = msg;
+      document.getElementById('deniedView').classList.remove('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+    }
+
+    async function initAdmin() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) {
+        showDenied('Silakan login terlebih dahulu melalui halaman utama aplikasi.');
+        return;
+      }
+
+      adminState.user = session.user;
+      const { data: sa } = await supabaseClient
+        .from('superadmins')
+        .select('user_id')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+
+      if (!sa) {
+        showDenied(`Akun (${session.user.email}) tidak memiliki akses Superadmin.`);
+        return;
+      }
+
+      document.getElementById('adminMeta').textContent = `Login sebagai ${session.user.email}`;
+      document.getElementById('deniedView').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+
+      await loadAdminData();
+    }
+
+    async function loadAdminData() {
+      const [wsRes, memRes, txRes, rabRes, clRes, gstRes, venRes, setRes] = await Promise.all([
+        supabaseClient.from('workspaces').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('workspace_members').select('*'),
+        supabaseClient.from('transactions').select('workspace_id, amount'),
+        supabaseClient.from('rab_categories').select('workspace_id, estimated_budget'),
+        supabaseClient.from('checklists').select('workspace_id, status'),
+        supabaseClient.from('guests').select('workspace_id, pax_estimate'),
+        supabaseClient.from('vendors').select('workspace_id'),
+        supabaseClient.from('app_settings').select('*').eq('id', 1).maybeSingle()
+      ]);
+
+      adminState.workspaces = wsRes.data || [];
+      adminState.members = memRes.data || [];
+      adminState.tx = txRes.data || [];
+      adminState.rab = rabRes.data || [];
+      adminState.checklists = clRes.data || [];
+      adminState.guests = gstRes.data || [];
+      adminState.vendors = venRes.data || [];
+      adminState.settings = setRes.data || {};
+
+      const totalSpent = adminState.tx.reduce((s, t) => s + Number(t.amount || 0), 0);
+      document.getElementById('statWsCount').textContent = adminState.workspaces.length;
+      document.getElementById('statMemberCount').textContent = adminState.members.length;
+      document.getElementById('statGlobalSpent').textContent = formatRp(totalSpent);
+
+      const isMaint = !!adminState.settings.maintenance_mode;
+      const modeEl = document.getElementById('statSystemMode');
+      modeEl.textContent = isMaint ? 'Maintenance' : 'Online';
+      modeEl.style.color = isMaint ? 'var(--danger)' : 'var(--success)';
+      document.getElementById('statSystemSub').textContent = isMaint ? 'Akses user ditutup' : 'Berjalan normal';
+
+      // Isi form pengaturan
+      document.getElementById('setBrandName').value = adminState.settings.brand_name || 'Anjarghee Invitation';
+      document.getElementById('setBrandUrl').value = adminState.settings.brand_url || 'https://anjarghee.invit.id/';
+      document.getElementById('setDanaNumber').value = adminState.settings.dana_number || '082314645425';
+      document.getElementById('setDanaName').value = adminState.settings.dana_name || 'Anjarghee Invitation';
+      document.getElementById('setDonationMsg').value = adminState.settings.donation_message || '';
+      document.getElementById('setAnnouncement').value = adminState.settings.announcement_text || '';
+      document.getElementById('setMaintenanceMode').checked = isMaint;
+      document.getElementById('setMaintenanceMsg').value = adminState.settings.maintenance_message || '';
+
+      renderWorkspaces();
+    }
+
+    function renderWorkspaces() {
+      const q = (document.getElementById('wsSearchInput').value || '').toLowerCase().trim();
+      const filtered = adminState.workspaces.filter(w =>
+        (w.couple_name || '').toLowerCase().includes(q) ||
+        (w.invite_code || '').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        document.getElementById('workspaceList').innerHTML = '<div class="empty-state">Tidak ada workspace ditemukan.</div>';
+        return;
+      }
+
+      document.getElementById('workspaceList').innerHTML = filtered.map(ws => {
+        const mems = adminState.members.filter(m => m.workspace_id === ws.id);
+        const spent = adminState.tx.filter(t => t.workspace_id === ws.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+        const wDate = ws.wedding_date
+          ? new Date(ws.wedding_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+          : '-';
+
+        return `
+          <div class="list-item">
+            <div class="list-main">
+              <div class="list-title">
+                ${esc(ws.couple_name)}
+                <span class="chip chip-gold" style="font-family:monospace;">${esc(ws.invite_code)}</span>
+              </div>
+              <div class="list-meta">
+                Acara: <strong>${wDate}</strong> &middot;
+                Anggota: <strong>${mems.length}</strong> &middot;
+                Target: ${formatRp(ws.target_budget)} &middot;
+                Realisasi: <strong>${formatRp(spent)}</strong>
+              </div>
+            </div>
+            <div class="list-actions">
+              <button class="btn btn-outline btn-sm" onclick="copyCode('${esc(ws.invite_code)}')">Salin Kode</button>
+              <button class="btn btn-primary btn-sm" onclick="openDetail('${ws.id}')">Detail</button>
+              <a class="btn btn-gold btn-sm" style="text-decoration:none;" href="index.html?ws_id=${ws.id}">Bantu Edit</a>
+              <button class="btn-danger-ghost" onclick="deleteWorkspace('${ws.id}', '${esc(ws.couple_name)}')">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyCode(code) {
+      navigator.clipboard.writeText(code).then(() => alert(`Kode ${code} disalin!`));
+    }
+
+    function openDetail(wsId) {
+      const ws = adminState.workspaces.find(w => w.id === wsId);
+      if (!ws) return;
+      const mems = adminState.members.filter(m => m.workspace_id === wsId);
+      const rab = adminState.rab.filter(r => r.workspace_id === wsId).reduce((s, r) => s + Number(r.estimated_budget || 0), 0);
+      const spent = adminState.tx.filter(t => t.workspace_id === wsId).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const cls = adminState.checklists.filter(c => c.workspace_id === wsId);
+      const done = cls.filter(c => c.status === 'Selesai').length;
+      const guests = adminState.guests.filter(g => g.workspace_id === wsId);
+      const pax = guests.reduce((s, g) => s + Number(g.pax_estimate || 0), 0);
+      const vendors = adminState.vendors.filter(v => v.workspace_id === wsId).length;
+
+      document.getElementById('detailTitle').textContent = ws.couple_name;
+      document.getElementById('detailBody').innerHTML = `
+        <div class="list-meta" style="margin-bottom:10px;">
+          Kode: <strong>${esc(ws.invite_code)}</strong> &middot;
+          Dibuat: ${new Date(ws.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+        </div>
+        <div class="detail-grid">
+          <div class="detail-box"><div class="lbl">Target Budget</div><div class="val">${formatRp(ws.target_budget)}</div></div>
+          <div class="detail-box"><div class="lbl">Total RAB</div><div class="val">${formatRp(rab)}</div></div>
+          <div class="detail-box"><div class="lbl">Realisasi</div><div class="val">${formatRp(spent)}</div></div>
+          <div class="detail-box"><div class="lbl">Progres Tugas</div><div class="val">${done} / ${cls.length}</div></div>
+          <div class="detail-box"><div class="lbl">Daftar Tamu</div><div class="val">${guests.length} (${pax} pax)</div></div>
+          <div class="detail-box"><div class="lbl">Vendor</div><div class="val">${vendors} vendor</div></div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="form-label">Anggota Terhubung (${mems.length})</div>
+          <div class="member-list">
+            ${mems.length ? mems.map(m => `<div class="member-pill">${esc(m.display_name)} <span class="member-role">${esc(m.role)}</span> <span style="font-weight:400;color:var(--ink-muted);">${esc(m.email)}</span></div>`).join('') : '<span class="list-meta">Belum ada anggota</span>'}
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-outline btn-sm" onclick="closeDetail()">Tutup</button>
+          <a class="btn btn-gold btn-sm" style="text-decoration:none;" href="index.html?ws_id=${ws.id}">Masuk &amp; Bantu Edit</a>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetail() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    async function deleteWorkspace(wsId, name) {
+      if (!confirm(`Yakin ingin menghapus workspace "${name}" beserta seluruh datanya secara permanen?`)) return;
+      const { error } = await supabaseClient.from('workspaces').delete().eq('id', wsId);
+      if (error) {
+        alert('Gagal menghapus: ' + error.message);
+        return;
+      }
+      await loadAdminData();
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      document.getElementById('settingsAlert').innerHTML = '';
+
+      const payload = {
+        brand_name: document.getElementById('setBrandName').value.trim(),
+        brand_url: document.getElementById('setBrandUrl').value.trim(),
+        dana_number: document.getElementById('setDanaNumber').value.trim(),
+        dana_name: document.getElementById('setDanaName').value.trim(),
+        donation_message: document.getElementById('setDonationMsg').value.trim(),
+        announcement_text: document.getElementById('setAnnouncement').value.trim(),
+        maintenance_mode: document.getElementById('setMaintenanceMode').checked,
+        maintenance_message: document.getElementById('setMaintenanceMsg').value.trim()
+      };
+
+      const { error } = await supabaseClient.from('app_settings').update(payload).eq('id', 1);
+      btn.disabled = false;
+
+      if (error) {
+        document.getElementById('settingsAlert').innerHTML = `<div class="alert alert-error">Gagal menyimpan: ${esc(error.message)}</div>`;
+      } else {
+        document.getElementById('settingsAlert').innerHTML = `<div class="alert alert-success">Pengaturan global berhasil disimpan dan langsung aktif di aplikasi!</div>`;
+        await loadAdminData();
+      }
+    }
+
+    async function handleLogout() {
+      await supabaseClient.auth.signOut();
+      location.href = 'index.html';
+    }
+
+    initAdmin();
+  </script>
+</body>
+</html>
