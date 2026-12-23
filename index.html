@@ -10,6 +10,17 @@
 </head>
 <body>
 
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <span id="loadingText">Memproses...</span>
+    </div>
+  </div>
+
   <div id="announcementBanner" class="alert-banner hidden"></div>
 
   <!-- MAINTENANCE -->
@@ -49,6 +60,29 @@
         </div>
         <button id="authSubmitBtn" type="submit" class="btn btn-primary" style="margin-top:8px;">Masuk ke Aplikasi</button>
       </form>
+
+      <!-- PANDUAN SINGKAT CARA KERJA -->
+      <div class="auth-guide">
+        <div class="auth-guide-title">Cara Kerja dalam 3 Langkah</div>
+        <div class="guide-steps-mini">
+          <div class="guide-step-pill">
+            <div class="guide-step-num">1</div>
+            <strong>Daftar</strong>
+            <span>Buat akun email dalam 1 menit</span>
+          </div>
+          <div class="guide-step-pill">
+            <div class="guide-step-num">2</div>
+            <strong>Kode Pasangan</strong>
+            <span>Buat ruang atau gabung berdua</span>
+          </div>
+          <div class="guide-step-pill">
+            <div class="guide-step-num">3</div>
+            <strong>Kelola Bareng</strong>
+            <span>Sinkron real-time dari HP</span>
+          </div>
+        </div>
+        <button type="button" class="auth-guide-link" onclick="openGuideModal()">Baru pertama kali? Lihat panduan lengkap &rarr;</button>
+      </div>
     </div>
     <footer class="site-footer">
       Dikembangkan dengan &hearts; oleh <a id="footerBrandAuth" href="https://anjarghee.invit.id/" target="_blank" rel="noopener">Anjarghee Invitation</a>
@@ -99,9 +133,31 @@
 
   <!-- APP VIEW -->
   <div id="appView" class="hidden">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-eyebrow" style="text-align:left;">Anjarghee Invitation</div>
+        <div class="serif" style="font-size:22px;color:var(--emerald);font-weight:700;">Wedding Planner</div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="side-item active" data-page="dashboard" onclick="showPage('dashboard')"><span class="side-icon">&#8962;</span><span>Beranda</span></button>
+        <button class="side-item" data-page="finance" onclick="showPage('finance')"><span class="side-icon">&#9783;</span><span>Keuangan</span></button>
+        <button class="side-item" data-page="prep" onclick="showPage('prep')"><span class="side-icon">&#10003;</span><span>Persiapan</span></button>
+        <button class="side-item" data-page="vendor" onclick="showPage('vendor')"><span class="side-icon">&#9734;</span><span>Vendor</span></button>
+        <button class="side-item" data-page="guests" onclick="showPage('guests')"><span class="side-icon">&#9786;</span><span>Tamu &amp; Katering</span></button>
+        <button class="side-item" data-page="dresscode" onclick="showPage('dresscode')"><span class="side-icon">&#9830;</span><span>Dresscode</span></button>
+        <button class="side-item" data-page="rundown" onclick="showPage('rundown')"><span class="side-icon">&#9201;</span><span>Panitia &amp; Rundown</span></button>
+        <button class="side-item" data-page="profile" onclick="showPage('profile')"><span class="side-icon">&#9825;</span><span>Profil &amp; Donasi</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="side-help-btn" onclick="openHelpModal()"><span>&#10067;</span><span>Bantuan &amp; Request</span></button>
+      </div>
+    </aside>
+
     <div class="app-shell">
       <!-- BANNER MODE BANTU EDIT SUPERADMIN -->
-      <div id="supportModeBanner" class="alert hidden" style="background:#fff4d9;border:1px solid #d49b2a;color:#8a5c05;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <div id="supportModeBanner" class="alert hidden" style="background:#fff4d9;border:1px solid #d49b2a;color:#8a5c05;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;">
         <span><strong>Mode Bantu Edit (Superadmin):</strong> Kamu sedang membuka workspace klien untuk bantuan/perbaikan.</span>
         <a href="admin.html" class="btn btn-outline btn-sm" style="background:#fff;">Kembali ke Panel Admin</a>
       </div>
@@ -127,23 +183,26 @@
               <div class="hero-couple serif" id="heroCoupleName">-</div>
               <div style="font-size:12px;color:#e4ded0;margin-top:4px;" id="heroWeddingDate">-</div>
             </div>
-            <div style="min-width:290px;max-width:100%;">
+            <div style="min-width:280px;max-width:100%;">
               <div class="countdown-grid">
-                <div class="cd-box"><div class="cd-num" id="cdMonths">0</div><div class="cd-lbl">Bulan</div></div>
-                <div class="cd-box"><div class="cd-num" id="cdDays">0</div><div class="cd-lbl">Hari</div></div>
-                <div class="cd-box"><div class="cd-num" id="cdHours">0</div><div class="cd-lbl">Jam</div></div>
-                <div class="cd-box"><div class="cd-num" id="cdMins">0</div><div class="cd-lbl">Menit</div></div>
-                <div class="cd-box"><div class="cd-num" id="cdSecs">0</div><div class="cd-lbl">Detik</div></div>
+                <div class="cd-box"><div class="cd-num" id="cdMonths">00</div><div class="cd-lbl">Bulan</div></div>
+                <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Hari</div></div>
+                <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Jam</div></div>
+                <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">Menit</div></div>
+                <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">Detik</div></div>
               </div>
             </div>
           </div>
           <div class="code-chip-row">
-            <div>Kode Pasangan: <span class="code-chip" id="workspaceInviteCode">-</span></div>
+            <div class="code-chip-group">
+              <span>Kode Pasangan:</span>
+              <span class="code-chip" id="workspaceInviteCode">-</span>
+              <button type="button" class="btn-ghost-light" id="toggleCodeBtn" onclick="toggleCodeVisibility()">Lihat</button>
+            </div>
             <button class="btn btn-gold btn-sm" onclick="copyText(state.workspace.invite_code, 'Kode pasangan berhasil disalin!')">Salin Kode</button>
           </div>
         </div>
 
-        <!-- PERINGATAN RAB MELEBIHI TARGET -->
         <div id="rabOverBudgetAlert" class="warn-banner hidden"></div>
 
         <div class="stats-grid">
@@ -153,15 +212,11 @@
           <div class="stat-card"><div class="stat-label">Sisa Budget</div><div class="stat-value" id="statRemaining">Rp0</div><div class="stat-sub" id="statRemainingSub">Tersisa</div></div>
         </div>
 
-        <!-- PENGINGAT JATUH TEMPO VENDOR -->
         <div class="card" id="vendorDueCard">
-          <div class="card-header">
-            <div class="card-title">Pengingat Jatuh Tempo DP &amp; Pelunasan Vendor</div>
-          </div>
+          <div class="card-header"><div class="card-title">Pengingat Jatuh Tempo DP &amp; Pelunasan Vendor</div></div>
           <div id="vendorDueList"><div class="empty-state">Tidak ada jatuh tempo pembayaran terdekat.</div></div>
         </div>
 
-        <!-- BAGIKAN LINK VIEW-ONLY -->
         <div class="card">
           <div class="card-header" style="flex-wrap:wrap;gap:10px;">
             <div>
@@ -190,6 +245,7 @@
         <div class="subtab-row">
           <button class="subtab-btn active" onclick="switchSubtab('finance', 'rab', this)">Pos RAB &amp; Biaya Tak Terduga</button>
           <button class="subtab-btn" onclick="switchSubtab('finance', 'tx', this)">Transaksi Realisasi</button>
+          <button class="subtab-btn" onclick="switchSubtab('finance', 'savings', this)">Tabungan / Dana Terkumpul</button>
         </div>
 
         <div id="finance-rab">
@@ -198,6 +254,23 @@
               <div class="card-title">Tabel Pos Anggaran (RAB)</div>
               <button class="btn btn-primary btn-sm" onclick="openModal('rab')">+ Tambah Pos</button>
             </div>
+
+            <!-- RINGKASAN & GARIS PERSENTASE RAB VS REALISASI -->
+            <div id="rabProgressBox" class="rab-summary-box hidden">
+              <div class="rab-summary-top">
+                <div style="font-size:12.5px;font-weight:700;color:var(--emerald);">Serapan Anggaran (Realisasi vs RAB)</div>
+                <div id="rabProgressPct" class="chip chip-gold">0%</div>
+              </div>
+              <div class="progress-track" style="margin-top:0;">
+                <div id="rabProgressBar" class="progress-fill bar-ok" style="width:0%;"></div>
+              </div>
+              <div class="rab-summary-metrics">
+                <div class="rab-metric"><span>Total Estimasi RAB</span><strong id="rabTotalEst">Rp0</strong></div>
+                <div class="rab-metric"><span>Total Realisasi</span><strong id="rabTotalSpent">Rp0</strong></div>
+                <div class="rab-metric"><span>Total Sisa RAB</span><strong id="rabTotalRem">Rp0</strong></div>
+              </div>
+            </div>
+
             <div class="table-wrap" id="rabList"></div>
           </div>
         </div>
@@ -209,6 +282,36 @@
               <button class="btn btn-primary btn-sm" onclick="openModal('tx')">+ Catat Bayar</button>
             </div>
             <div class="table-wrap" id="txList"></div>
+          </div>
+        </div>
+
+        <div id="finance-savings" class="hidden">
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+              <div>
+                <div class="card-title">Catatan Tabungan &amp; Dana Terkumpul</div>
+                <div class="list-meta">Hanya catatan terpisah — tidak memotong atau mengubah Transaksi Realisasi maupun RAB.</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openModal('savings')">+ Catat Tabungan</button>
+            </div>
+
+            <!-- RINGKASAN & GARIS PERSENTASE TABUNGAN VS TARGET BUDGET -->
+            <div id="savingsProgressBox" class="rab-summary-box">
+              <div class="rab-summary-top">
+                <div style="font-size:12.5px;font-weight:700;color:var(--emerald);">Progres Saldo Tabungan vs Target Budget</div>
+                <div id="savingsProgressPct" class="chip chip-gold">0%</div>
+              </div>
+              <div class="progress-track" style="margin-top:0;">
+                <div id="savingsProgressBar" class="progress-fill bar-ok" style="width:0%;"></div>
+              </div>
+              <div class="rab-summary-metrics">
+                <div class="rab-metric"><span>Total Setoran (+)</span><strong id="savingsTotalIn" style="color:var(--success);">Rp0</strong></div>
+                <div class="rab-metric"><span>Total Penarikan (-)</span><strong id="savingsTotalOut" style="color:var(--danger);">Rp0</strong></div>
+                <div class="rab-metric"><span>Saldo Tabungan Saat Ini</span><strong id="savingsBalance">Rp0</strong></div>
+              </div>
+            </div>
+
+            <div class="table-wrap" id="savingsList"></div>
           </div>
         </div>
       </section>
@@ -263,52 +366,54 @@
         </div>
       </section>
 
-      <!-- 5. LAINNYA -->
-      <section id="page-more" class="hidden">
+      <!-- 5. TAMU & KATERING -->
+      <section id="page-guests" class="hidden">
+        <div class="card">
+          <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <div class="card-title">Tabel Daftar Tamu &amp; Katering</div>
+              <div class="list-meta" id="guestSummary">0 undangan · estimasi 0 porsi</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="file" id="importGuestFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportGuests(event)" />
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('importGuestFile').click()">Impor Excel</button>
+              <button class="btn btn-primary btn-sm" onclick="openModal('guest')">+ Tamu</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="guestList"></div>
+        </div>
+      </section>
+
+      <!-- 6. DRESSCODE -->
+      <section id="page-dresscode" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Tabel Dresscode &amp; Seragam</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('dresscode')">+ Kelompok</button>
+          </div>
+          <div class="table-wrap" id="dresscodeList"></div>
+        </div>
+      </section>
+
+      <!-- 7. PANITIA & RUNDOWN -->
+      <section id="page-rundown" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Tabel Panitia &amp; Rundown</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('rundown')">+ Sesi</button>
+          </div>
+          <div class="table-wrap" id="rundownList"></div>
+        </div>
+      </section>
+
+      <!-- 8. PROFIL, AKUN & DONASI -->
+      <section id="page-profile" class="hidden">
         <div class="subtab-row">
-          <button class="subtab-btn active" onclick="switchSubtab('more', 'tamu', this)">Daftar Tamu &amp; Katering</button>
-          <button class="subtab-btn" onclick="switchSubtab('more', 'dresscode', this)">Dresscode Acara</button>
-          <button class="subtab-btn" onclick="switchSubtab('more', 'rundown', this)">Panitia &amp; Rundown</button>
-          <button class="subtab-btn" onclick="switchSubtab('more', 'profil', this)">Profil &amp; Akun</button>
-          <button class="subtab-btn" onclick="switchSubtab('more', 'donasi', this)">Donasi &amp; Info</button>
+          <button class="subtab-btn active" onclick="switchSubtab('profile', 'akun', this)">Profil &amp; Akun</button>
+          <button class="subtab-btn" onclick="switchSubtab('profile', 'donasi', this)">Donasi &amp; Info</button>
         </div>
 
-        <div id="more-tamu">
-          <div class="card">
-            <div class="card-header" style="flex-wrap:wrap;gap:8px;">
-              <div><div class="card-title">Tabel Daftar Tamu &amp; Katering</div><div class="list-meta" id="guestSummary">0 undangan · estimasi 0 porsi</div></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input type="file" id="importGuestFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportGuests(event)" />
-                <button class="btn btn-outline btn-sm" onclick="document.getElementById('importGuestFile').click()">Impor Excel</button>
-                <button class="btn btn-primary btn-sm" onclick="openModal('guest')">+ Tamu</button>
-              </div>
-            </div>
-            <div class="table-wrap" id="guestList"></div>
-          </div>
-        </div>
-
-        <div id="more-dresscode" class="hidden">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Tabel Dresscode &amp; Seragam</div>
-              <button class="btn btn-primary btn-sm" onclick="openModal('dresscode')">+ Kelompok</button>
-            </div>
-            <div class="table-wrap" id="dresscodeList"></div>
-          </div>
-        </div>
-
-        <div id="more-rundown" class="hidden">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Tabel Panitia &amp; Rundown</div>
-              <button class="btn btn-primary btn-sm" onclick="openModal('rundown')">+ Sesi</button>
-            </div>
-            <div class="table-wrap" id="rundownList"></div>
-          </div>
-        </div>
-
-        <!-- MENU PROFIL & AKUN -->
-        <div id="more-profil" class="hidden">
+        <div id="profile-akun">
           <div class="card">
             <div class="card-header"><div class="card-title">Profil &amp; Data Pernikahan</div></div>
             <div id="profileAlert"></div>
@@ -356,7 +461,7 @@
           </div>
         </div>
 
-        <div id="more-donasi" class="hidden">
+        <div id="profile-donasi" class="hidden">
           <div class="donation-card" style="margin-bottom:16px;">
             <div class="brand-eyebrow" style="margin-bottom:4px;">100% Gratis &amp; Sukarela</div>
             <h2 class="serif" style="font-size:28px;color:var(--emerald);">Dukung Pengembangan</h2>
@@ -379,13 +484,48 @@
       </footer>
     </div>
 
+    <!-- BOTTOM NAV MOBILE (TANPA MENU LAINNYA -> DIGANTI DRAWER MENU) -->
     <nav class="bottom-nav">
-      <button class="nav-item active" onclick="showNav('dashboard', this)"><span class="nav-icon">&#8962;</span><span>Beranda</span></button>
-      <button class="nav-item" onclick="showNav('finance', this)"><span class="nav-icon">&#9783;</span><span>Keuangan</span></button>
-      <button class="nav-item" onclick="showNav('prep', this)"><span class="nav-icon">&#10003;</span><span>Persiapan</span></button>
-      <button class="nav-item" onclick="showNav('vendor', this)"><span class="nav-icon">&#9734;</span><span>Vendor</span></button>
-      <button class="nav-item" onclick="showNav('more', this)"><span class="nav-icon">&#9825;</span><span>Lainnya</span></button>
+      <button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')"><span class="nav-icon">&#8962;</span><span>Beranda</span></button>
+      <button class="nav-item" data-page="finance" onclick="showPage('finance')"><span class="nav-icon">&#9783;</span><span>Keuangan</span></button>
+      <button class="nav-item" data-page="prep" onclick="showPage('prep')"><span class="nav-icon">&#10003;</span><span>Persiapan</span></button>
+      <button class="nav-item" data-page="vendor" onclick="showPage('vendor')"><span class="nav-icon">&#9734;</span><span>Vendor</span></button>
+      <button class="nav-item" data-page="menu" onclick="openMobileMenu()"><span class="nav-icon">&#9776;</span><span>Menu</span></button>
     </nav>
+  </div>
+
+  <!-- BOTTOM SHEET MENU MOBILE -->
+  <div id="mobileMenuSheet" class="sheet-backdrop hidden" onclick="if(event.target===this) closeMobileMenu()">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="modal-head" style="margin-bottom:6px;">
+        <div class="card-title">Menu Lainnya</div>
+        <button class="modal-close" onclick="closeMobileMenu()">&times;</button>
+      </div>
+      <div class="sheet-grid">
+        <button class="sheet-item" onclick="showPage('guests'); closeMobileMenu();">
+          <span class="sheet-item-icon">&#9786;</span>
+          <strong>Tamu &amp; Katering</strong>
+          <span>Daftar &amp; impor Excel</span>
+        </button>
+        <button class="sheet-item" onclick="showPage('dresscode'); closeMobileMenu();">
+          <span class="sheet-item-icon">&#9830;</span>
+          <strong>Dresscode</strong>
+          <span>Seragam &amp; ukuran</span>
+        </button>
+        <button class="sheet-item" onclick="showPage('rundown'); closeMobileMenu();">
+          <span class="sheet-item-icon">&#9201;</span>
+          <strong>Panitia &amp; Rundown</strong>
+          <span>Susunan acara</span>
+        </button>
+        <button class="sheet-item" onclick="showPage('profile'); closeMobileMenu();">
+          <span class="sheet-item-icon">&#9825;</span>
+          <strong>Profil &amp; Donasi</strong>
+          <span>Akun &amp; dukungan</span>
+        </button>
+      </div>
+      <button class="btn btn-outline" style="margin-top:12px;" onclick="closeMobileMenu(); openHelpModal();">&#10067; Bantuan &amp; Request Fitur</button>
+    </div>
   </div>
 
   <!-- MODAL TAMBAH / EDIT -->
@@ -402,8 +542,43 @@
     </div>
   </div>
 
-  <!-- TOMBOL & MODAL BANTUAN WA -->
-  <button class="fab-help" onclick="openHelpModal()" aria-label="Bantuan & Request Fitur"><span>&#10067;</span> Bantuan</button>
+  <!-- MODAL KONFIRMASI HAPUS (PENGGANTI confirm()) -->
+  <div id="confirmBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeConfirm(false)">
+    <div class="modal-card" style="max-width:380px;text-align:center;">
+      <div class="card-title" style="margin-bottom:8px;">Konfirmasi Hapus</div>
+      <p id="confirmMessage" style="font-size:13px;color:var(--ink-muted);line-height:1.5;">Yakin ingin menghapus data ini?</p>
+      <div class="confirm-actions">
+        <button class="btn btn-outline" onclick="closeConfirm(false)">Batal</button>
+        <button class="btn btn-danger" onclick="closeConfirm(true)">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN CARA KERJA -->
+  <div id="guideModalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeGuideModal()">
+    <div class="modal-card">
+      <div class="modal-head"><div class="card-title">Cara Kerja Wedding Planner</div><button class="modal-close" onclick="closeGuideModal()">&times;</button></div>
+      <div class="help-option" style="cursor:default;">
+        <strong>1. Daftar &amp; Login</strong>
+        <span>Buat akun pakai email &amp; password (minimal 6 karakter). Gratis dan data tersimpan aman.</span>
+      </div>
+      <div class="help-option" style="cursor:default;">
+        <strong>2. Buat Ruang atau Gabung Kode Pasangan</strong>
+        <span>Cukup 1 orang membuat ruang persiapan dan membagikan <strong>Kode Pasangan</strong> ke pasangan. Keduanya langsung tersinkron real-time.</span>
+      </div>
+      <div class="help-option" style="cursor:default;">
+        <strong>3. Atur RAB, Tabungan, Checklist, Vendor &amp; Tamu</strong>
+        <span>Catat estimasi biaya, realisasi pembayaran, tabungan terkumpul, jadwal DP vendor, hingga impor daftar tamu dari Excel.</span>
+      </div>
+      <div class="help-option" style="cursor:default;">
+        <strong>4. Link View-Only Keluarga / WO</strong>
+        <span>Bagikan link khusus ke keluarga atau WO tanpa akses edit—seluruh nominal uang otomatis disembunyikan.</span>
+      </div>
+      <button class="btn btn-primary" onclick="closeGuideModal()">Mengerti, Mulai Sekarang</button>
+    </div>
+  </div>
+
+  <!-- MODAL BANTUAN WA -->
   <div id="helpModalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeHelpModal()">
     <div class="modal-card">
       <div class="modal-head"><div class="card-title">Bantuan &amp; Request Fitur</div><button class="modal-close" onclick="closeHelpModal()">&times;</button></div>
@@ -420,14 +595,61 @@
       user: null, isSuperadmin: false,
       settings: { brand_name:'Anjarghee Invitation', brand_url:'https://anjarghee.invit.id/', dana_number:'082314645425', dana_name:'Anjarghee Invitation', donation_message:'Aplikasi Wedding Planner ini dibuat 100% gratis untuk membantu kalian menyiapkan hari bahagia dengan lebih tenang dan teratur.', maintenance_mode:false, announcement_text:'' },
       workspace: null, member: null,
-      rab:[], tx:[], checklists:[], seserahan:[], vendors:[], guests:[], dresscodes:[], rundown:[],
-      realtimeChannel: null, countdownTimer: null, modalType: null, editId: null
+      rab:[], tx:[], savings:[], checklists:[], seserahan:[], vendors:[], guests:[], dresscodes:[], rundown:[],
+      realtimeChannel: null, countdownTimer: null, modalType: null, editId: null,
+      showFullCode: false, confirmResolver: null
     };
 
     let authMode = 'login';
     const formatRp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const pad2 = (n) => String(n).padStart(2, '0');
+
+    // TOAST & LOADING HELPERS
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type === 'error' ? 'toast-error' : (type === 'warn' ? 'toast-warn' : '')}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+    }
+    function setLoading(isLoading, text = 'Memproses...') {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingOverlay').classList.toggle('hidden', !isLoading);
+    }
+    function askConfirm(message) {
+      return new Promise(resolve => {
+        state.confirmResolver = resolve;
+        document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmBackdrop').classList.remove('hidden');
+      });
+    }
+    function closeConfirm(result) {
+      document.getElementById('confirmBackdrop').classList.add('hidden');
+      if (state.confirmResolver) { state.confirmResolver(result); state.confirmResolver = null; }
+    }
+
+    // MASKING KODE PASANGAN (SENSOR ANGKA BELAKANG)
+    function maskInviteCode(code) {
+      if (!code) return '-';
+      const parts = String(code).split('-');
+      if (parts.length > 1) {
+        const last = parts[parts.length - 1];
+        parts[parts.length - 1] = '•'.repeat(Math.max(3, last.length));
+        return parts.join('-');
+      }
+      return String(code).replace(/\d/g, '•');
+    }
+    function renderInviteCode() {
+      const code = state.workspace?.invite_code || '';
+      document.getElementById('workspaceInviteCode').textContent = state.showFullCode ? code : maskInviteCode(code);
+      document.getElementById('toggleCodeBtn').textContent = state.showFullCode ? 'Sembunyi' : 'Lihat';
+    }
+    function toggleCodeVisibility() {
+      state.showFullCode = !state.showFullCode;
+      renderInviteCode();
+    }
 
     function statusIcon(s) {
       if (['Selesai','Sudah Dihias','Deal'].includes(s)) return '&#10003;';
@@ -441,20 +663,41 @@
     function togglePassword(id, btn) { const i = document.getElementById(id); i.type = i.type === 'password' ? 'text' : 'password'; btn.textContent = i.type === 'password' ? 'Lihat' : 'Sembunyi'; }
     function switchAuthTab(m) { authMode = m; document.getElementById('tabLoginBtn').classList.toggle('active', m==='login'); document.getElementById('tabRegisterBtn').classList.toggle('active', m==='register'); document.getElementById('authSubmitBtn').textContent = m==='login'?'Masuk ke Aplikasi':'Buat Akun Baru'; }
     function switchOnboardTab(m) { document.getElementById('tabCreateWs').classList.toggle('active', m==='create'); document.getElementById('tabJoinWs').classList.toggle('active', m==='join'); document.getElementById('createWsForm').classList.toggle('hidden', m!=='create'); document.getElementById('joinWsForm').classList.toggle('hidden', m!=='join'); }
-    function showNav(target, btn) { document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active')); btn.classList.add('active'); ['dashboard','finance','prep','vendor','more'].forEach(p => document.getElementById(`page-${p}`).classList.toggle('hidden', p !== target)); }
+
+    const ALL_PAGES = ['dashboard','finance','prep','vendor','guests','dresscode','rundown','profile'];
+    function showPage(target) {
+      ALL_PAGES.forEach(p => document.getElementById(`page-${p}`).classList.toggle('hidden', p !== target));
+      document.querySelectorAll('.side-item').forEach(el => el.classList.toggle('active', el.dataset.page === target));
+      document.querySelectorAll('.bottom-nav .nav-item').forEach(el => {
+        if (['guests','dresscode','rundown','profile'].includes(target)) {
+          el.classList.toggle('active', el.dataset.page === 'menu');
+        } else {
+          el.classList.toggle('active', el.dataset.page === target);
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMobileMenu() { document.getElementById('mobileMenuSheet').classList.remove('hidden'); }
+    function closeMobileMenu() { document.getElementById('mobileMenuSheet').classList.add('hidden'); }
+
     function switchSubtab(group, tab, btn) {
       btn.parentElement.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const map = { finance:['rab','tx'], prep:['checklist','kua','seserahan'], more:['tamu','dresscode','rundown','profil','donasi'] };
+      const map = { finance:['rab','tx','savings'], prep:['checklist','kua','seserahan'], profile:['akun','donasi'] };
       map[group].forEach(t => document.getElementById(`${group}-${t}`).classList.toggle('hidden', t !== tab));
     }
-    function copyText(text, msg) { navigator.clipboard.writeText(text).then(() => alert(msg)).catch(() => alert('Gagal menyalin: ' + text)); }
+    function copyText(text, msg) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast('Gagal menyalin: ' + text, 'error'));
+    }
     function openHelpModal() { document.getElementById('helpModalBackdrop').classList.remove('hidden'); }
     function closeHelpModal() { document.getElementById('helpModalBackdrop').classList.add('hidden'); }
+    function openGuideModal() { document.getElementById('guideModalBackdrop').classList.remove('hidden'); }
+    function closeGuideModal() { document.getElementById('guideModalBackdrop').classList.add('hidden'); }
 
     function copyShareLink() {
       const token = state.workspace?.share_token;
-      if (!token) { alert('Token share belum tersedia di database workspace ini.'); return; }
+      if (!token) { showToast('Token share belum tersedia di database workspace ini.', 'warn'); return; }
       const url = `${location.origin}${location.pathname.replace(/index\.html$/i,'')}share.html?token=${token}`;
       copyText(url, 'Link View-Only (tanpa nominal) berhasil disalin!');
     }
@@ -462,11 +705,12 @@
     async function handleImportGuests(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      setLoading(true, 'Mengimpor daftar tamu...');
       try {
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf);
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-        if (!rows.length) { alert('File Excel kosong.'); return; }
+        if (!rows.length) { showToast('File Excel kosong.', 'warn'); return; }
         const wsId = state.workspace.id;
         const payload = rows.map(r => ({
           workspace_id: wsId,
@@ -476,15 +720,18 @@
           pax_estimate: Math.max(1, Number(r.Pax || r.pax || r.Jumlah || 2)),
           notes: String(r.Catatan || r.catatan || '').trim()
         })).filter(x => x.name);
-        if (!payload.length) { alert('Pastikan ada kolom header "Nama" di baris pertama Excel.'); return; }
+        if (!payload.length) { showToast('Pastikan ada kolom header "Nama" di baris pertama Excel.', 'warn'); return; }
         const { error } = await supabaseClient.from('guests').insert(payload);
         if (error) throw error;
         await logActivity(`Mengimpor ${payload.length} tamu dari Excel.`);
         await refreshAllData();
-        alert(`Berhasil mengimpor ${payload.length} tamu!`);
+        showToast(`Berhasil mengimpor ${payload.length} tamu!`);
       } catch (err) {
-        alert('Gagal impor Excel: ' + (err.message || err));
-      } finally { e.target.value = ''; }
+        showToast('Gagal impor Excel: ' + (err.message || err), 'error');
+      } finally {
+        e.target.value = '';
+        setLoading(false);
+      }
     }
 
     function startLiveCountdown(dateStr) {
@@ -523,8 +770,7 @@
       if (diffDays <= 7) return 'H-1 Minggu';
       if (diffDays <= 14) return 'H-2 Minggu';
       if (diffDays <= 30) return 'H-1 Bulan';
-      const months = Math.ceil(diffDays / 30);
-      return `H-${months} Bulan`;
+      return `H-${Math.ceil(diffDays / 30)} Bulan`;
     }
 
     function phaseSortKey(phaseLabel) {
@@ -546,9 +792,14 @@
         el.classList.remove('hidden');
         const inp = document.querySelector('#modalForm input[name="phase"]');
         if (inp) inp.value = phase;
-      } else {
-        el.classList.add('hidden');
-      }
+      } else el.classList.add('hidden');
+    }
+
+    function formatLogDateTime(isoStr) {
+      const d = new Date(isoStr);
+      const tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+      const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':');
+      return `${tgl}, ${jam}`;
     }
 
     async function logActivity(text) {
@@ -569,29 +820,36 @@
     }
 
     async function init() {
-      await loadAppSettings();
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) {
-        if (state.settings.maintenance_mode) { document.getElementById('maintenanceMsg').textContent = state.settings.maintenance_message; showView('maintenanceView'); }
-        else showView('authView');
-        return;
+      setLoading(true, 'Menyiapkan aplikasi...');
+      try {
+        await loadAppSettings();
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session) {
+          if (state.settings.maintenance_mode) { document.getElementById('maintenanceMsg').textContent = state.settings.maintenance_message; showView('maintenanceView'); }
+          else showView('authView');
+          return;
+        }
+        state.user = session.user;
+        const { data: sa } = await supabaseClient.from('superadmins').select('user_id').eq('user_id', state.user.id).maybeSingle();
+        state.isSuperadmin = !!sa;
+        document.getElementById('adminLinkBtn').classList.toggle('hidden', !state.isSuperadmin);
+        if (state.settings.maintenance_mode && !state.isSuperadmin) { document.getElementById('maintenanceMsg').textContent = state.settings.maintenance_message; showView('maintenanceView'); return; }
+        await loadUserWorkspace();
+      } finally {
+        setLoading(false);
       }
-      state.user = session.user;
-      const { data: sa } = await supabaseClient.from('superadmins').select('user_id').eq('user_id', state.user.id).maybeSingle();
-      state.isSuperadmin = !!sa;
-      document.getElementById('adminLinkBtn').classList.toggle('hidden', !state.isSuperadmin);
-      if (state.settings.maintenance_mode && !state.isSuperadmin) { document.getElementById('maintenanceMsg').textContent = state.settings.maintenance_message; showView('maintenanceView'); return; }
-      await loadUserWorkspace();
     }
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const email = document.getElementById('authEmail').value.trim(), password = document.getElementById('authPassword').value;
       const btn = document.getElementById('authSubmitBtn'); btn.disabled = true;
+      setLoading(true, authMode === 'login' ? 'Masuk ke aplikasi...' : 'Membuat akun baru...');
       try {
         if (authMode === 'login') { const { error } = await supabaseClient.auth.signInWithPassword({ email, password }); if (error) throw error; await init(); }
         else { const { data, error } = await supabaseClient.auth.signUp({ email, password }); if (error) throw error; if (data.session) await init(); else { showAlert('authAlert','Cek email kamu untuk verifikasi, lalu masuk.','success'); switchAuthTab('login'); } }
-      } catch (err) { showAlert('authAlert', err.message || 'Terjadi kesalahan autentikasi.'); } finally { btn.disabled = false; }
+      } catch (err) { showAlert('authAlert', err.message || 'Terjadi kesalahan autentikasi.'); }
+      finally { btn.disabled = false; setLoading(false); }
     }
 
     async function handleLogout() {
@@ -603,15 +861,8 @@
 
     async function loadUserWorkspace() {
       const targetWsId = new URLSearchParams(location.search).get('ws_id');
-
-      // Jika Superadmin membuka workspace klien lewat tombol "Bantu Edit"
       if (targetWsId && state.isSuperadmin) {
-        const { data: ws, error } = await supabaseClient
-          .from('workspaces')
-          .select('*')
-          .eq('id', targetWsId)
-          .maybeSingle();
-
+        const { data: ws, error } = await supabaseClient.from('workspaces').select('*').eq('id', targetWsId).maybeSingle();
         if (!error && ws) {
           state.workspace = ws;
           state.member = { display_name: 'Admin Support', role: 'SUPERADMIN' };
@@ -622,8 +873,6 @@
           return;
         }
       }
-
-      // Alur normal untuk pengguna biasa
       document.getElementById('supportModeBanner').classList.add('hidden');
       const { data: membership } = await supabaseClient.from('workspace_members').select('*, workspaces(*)').eq('user_id', state.user.id).limit(1).maybeSingle();
       if (!membership || !membership.workspaces) { showView('onboardingView'); return; }
@@ -649,65 +898,24 @@
         { name:'Undangan & Souvenir', estimated_budget:2000000, sort_order:7, notes:'Undangan digital Anjarghee & cetak' },
         { name:'Biaya Tak Terduga (10%)', estimated_budget:4500000, sort_order:8, notes:'Dana cadangan hari-H' }
       ].map(c => ({ ...c, workspace_id: wsId }));
-
       const checklists = [
         { module:'Persiapan', phase:'H-8 Bulan', title:'Tentukan tanggal, konsep acara & estimasi total budget', pic:'Berdua', notes:'Diskusi kedua keluarga' },
-        { module:'Persiapan', phase:'H-8 Bulan', title:'Pertemuan keluarga inti untuk menyatukan rencana', pic:'Berdua', notes:'' },
-        { module:'Persiapan', phase:'H-7 Bulan', title:'Survey & bandingkan venue, catering serta dekorasi', pic:'Berdua', notes:'Minimal 3 opsi vendor' },
         { module:'Persiapan', phase:'H-6 Bulan', title:'Booking venue / dekorasi / catering (DP awal)', pic:'Berdua', notes:'' },
-        { module:'Persiapan', phase:'H-5 Bulan', title:'Pilih & booking MUA, busana, dan dokumentasi', pic:'Berdua', notes:'' },
-        { module:'Persiapan', phase:'H-4 Bulan', title:'Tentukan konsep seragam / dresscode keluarga', pic:'CPW', notes:'' },
         { module:'Persiapan', phase:'H-3 Bulan', title:'Cicil belanja barang seserahan & mahar', pic:'CPP', notes:'Sesuaikan ukuran & warna favorit' },
-        { module:'Persiapan', phase:'H-2 Bulan', title:'Finalisasi daftar tamu & pesan undangan / souvenir', pic:'Berdua', notes:'Gunakan undangan website' },
         { module:'Persiapan', phase:'H-1 Bulan', title:'Fitting akhir busana & technical meeting dengan vendor', pic:'Berdua', notes:'' },
-        { module:'Persiapan', phase:'H-1 Minggu', title:'Konfirmasi ulang jadwal rundown & PIC panitia', pic:'Berdua', notes:'' },
-        { module:'Persiapan', phase:'Hari-H & Pasca Acara', title:'Pastikan mahar, cincin, berkas & pelunasan H-0 siap', pic:'Berdua', notes:'' },
-        { module:'Berkas KUA', phase:'H-1 Bulan', title:'Urus surat pengantar RT/RW & Kelurahan (N1–N4)', pic:'CPP', notes:'Bawa fotokopi KTP & KK' },
-        { module:'Berkas KUA', phase:'H-1 Bulan', title:'Siapkan pas foto latar biru, KTP, KK & akta lahir', pic:'CPW', notes:'Ukuran 2x3 & 4x6' }
+        { module:'Berkas KUA', phase:'H-1 Bulan', title:'Urus surat pengantar RT/RW & Kelurahan (N1–N4)', pic:'CPP', notes:'Bawa fotokopi KTP & KK' }
       ].map(t => ({ ...t, workspace_id: wsId, status:'Belum' }));
-
-      const seserahan = [
-        { item_name:'Seperangkat Alat Sholat (Mukena & Sajadah)', item_type:'Ibadah', brand_store:'-', estimated_price:500000, actual_price:0, status:'Belum Beli', notes:'Warna putih / ivory' },
-        { item_name:'Paket Skincare & Bodycare', item_type:'Perawatan', brand_store:'-', estimated_price:600000, actual_price:0, status:'Belum Beli', notes:'Sesuai kecocokan kulit CPW' },
-        { item_name:'Tas & Sepatu Pesta', item_type:'Fashion', brand_store:'-', estimated_price:800000, actual_price:0, status:'Belum Beli', notes:'Cek nomor sepatu' }
-      ].map(s => ({ ...s, workspace_id: wsId }));
-
-      const vendors = [
-        { name:'Contoh Catering (Ganti)', category_name:'Catering', package_price:18000000, wa_number:'', status:'Tanya', notes:'Tanyakan jumlah porsi & bonus gubukan' },
-        { name:'Anjarghee Invitation', category_name:'Undangan Digital', package_price:0, wa_number:'082314645425', status:'Survey', notes:'Cek katalog di https://anjarghee.invit.id/' }
-      ].map(v => ({ ...v, workspace_id: wsId }));
-
-      const guests = [
-        { name:'Keluarga Besar CPP', side:'CPP', invitation_type:'Cetak', pax_estimate:10, notes:'Meja VIP' },
-        { name:'Teman Kantor / Kampus', side:'Berdua', invitation_type:'Website', pax_estimate:20, notes:'Kirim link undangan digital' }
-      ].map(g => ({ ...g, workspace_id: wsId }));
-
-      const dresscodes = [
-        { group_name:'Keluarga Inti CPP & CPW', color_theme:'Sage / Champagne', fabric_qty:8, size_notes:'Ukur sebelum H-2 bulan', notes:'Seragam akad & resepsi' },
-        { group_name:'Bridesmaid & Groomsmen', color_theme:'Ivory / Gold', fabric_qty:6, size_notes:'Konfirmasi ukuran S/M/L/XL', notes:'Bagikan kain H-2 bulan' }
-      ].map(d => ({ ...d, workspace_id: wsId }));
-
-      const rundown = [
-        { session_name:'Persiapan', start_time:'05:00', end_time:'07:30', activity:'Make Up & Persiapan Busana', pic_name:'MUA & Keluarga', location:'Ruang Rias', notes:'Pastikan sarapan ringan' },
-        { session_name:'Akad', start_time:'08:00', end_time:'09:30', activity:'Ijab Qabul & Foto Bersama', pic_name:'Penghulu & MC', location:'Area Akad', notes:'Siapkan mahar & cincin' },
-        { session_name:'Resepsi', start_time:'11:00', end_time:'14:00', activity:'Ramah Tamah & Makan Bersama', pic_name:'MC & Panitia', location:'Hall Utama', notes:'Cek alur antrian foto' }
-      ].map(r => ({ ...r, workspace_id: wsId }));
-
       await Promise.all([
         supabaseClient.from('rab_categories').insert(categories),
         supabaseClient.from('checklists').insert(checklists),
-        supabaseClient.from('seserahan').insert(seserahan),
-        supabaseClient.from('vendors').insert(vendors),
-        supabaseClient.from('guests').insert(guests),
-        supabaseClient.from('dresscodes').insert(dresscodes),
-        supabaseClient.from('rundown').insert(rundown),
-        supabaseClient.from('activity_logs').insert({ workspace_id: wsId, user_id: state.user.id, actor_name: actor, action_text:'Membuat workspace & mengisi template awal lengkap.' })
+        supabaseClient.from('activity_logs').insert({ workspace_id: wsId, user_id: state.user.id, actor_name: actor, action_text:'Membuat workspace & mengisi template awal.' })
       ]);
     }
 
     async function handleCreateWorkspace(e) {
       e.preventDefault();
       const btn = document.getElementById('createWsBtn'); btn.disabled = true;
+      setLoading(true, 'Membuat workspace pasangan...');
       try {
         const dn = document.getElementById('createDisplayName').value.trim(), role = document.getElementById('createRole').value;
         const cn = document.getElementById('createCoupleName').value.trim(), wd = document.getElementById('createWeddingDate').value;
@@ -718,12 +926,15 @@
         if (me) throw me;
         await seedStarterData(ws.id, dn);
         await loadUserWorkspace();
-      } catch (err) { showAlert('onboardAlert', err.message || 'Gagal membuat workspace.'); } finally { btn.disabled = false; }
+        showToast('Workspace berhasil dibuat!');
+      } catch (err) { showAlert('onboardAlert', err.message || 'Gagal membuat workspace.'); }
+      finally { btn.disabled = false; setLoading(false); }
     }
 
     async function handleJoinWorkspace(e) {
       e.preventDefault();
       const btn = document.getElementById('joinWsBtn'); btn.disabled = true;
+      setLoading(true, 'Menghubungkan ke workspace...');
       try {
         const { error } = await supabaseClient.rpc('join_workspace_by_code', {
           p_code: document.getElementById('joinCode').value.trim(),
@@ -733,35 +944,33 @@
         if (error) throw error;
         await logActivity('Bergabung ke workspace.');
         await loadUserWorkspace();
-      } catch (err) { showAlert('onboardAlert', err.message || 'Kode tidak valid.'); } finally { btn.disabled = false; }
+        showToast('Berhasil bergabung ke pasangan!');
+      } catch (err) { showAlert('onboardAlert', err.message || 'Kode tidak valid.'); }
+      finally { btn.disabled = false; setLoading(false); }
     }
 
     async function handleUpdateProfile(e) {
       e.preventDefault();
       const btn = document.getElementById('profSaveBtn'); btn.disabled = true;
+      setLoading(true, 'Menyimpan profil...');
       try {
         const display_name = document.getElementById('profDisplayName').value.trim();
         const role = document.getElementById('profRole').value;
         const couple_name = document.getElementById('profCoupleName').value.trim();
         const wedding_date = document.getElementById('profWeddingDate').value;
         const target_budget = Number(document.getElementById('profTargetBudget').value || 0);
-
-        const updates = [
-          supabaseClient.from('workspaces').update({ couple_name, wedding_date, target_budget }).eq('id', state.workspace.id)
-        ];
-        if (state.member?.id) {
-          updates.push(supabaseClient.from('workspace_members').update({ display_name, role }).eq('id', state.member.id));
-        }
+        const updates = [supabaseClient.from('workspaces').update({ couple_name, wedding_date, target_budget }).eq('id', state.workspace.id)];
+        if (state.member?.id) updates.push(supabaseClient.from('workspace_members').update({ display_name, role }).eq('id', state.member.id));
         const results = await Promise.all(updates);
         for (const r of results) { if (r.error) throw r.error; }
-
         state.member.display_name = display_name; state.member.role = role;
         state.workspace.couple_name = couple_name; state.workspace.wedding_date = wedding_date; state.workspace.target_budget = target_budget;
         await logActivity('Memperbarui profil & data pernikahan.');
         await refreshAllData();
         showAlert('profileAlert', 'Profil & data pernikahan berhasil disimpan!', 'success');
+        showToast('Profil berhasil disimpan!');
       } catch (err) { showAlert('profileAlert', err.message || 'Gagal menyimpan profil.'); }
-      finally { btn.disabled = false; }
+      finally { btn.disabled = false; setLoading(false); }
     }
 
     async function handleChangePassword(e) {
@@ -770,14 +979,16 @@
       const p2 = document.getElementById('confirmNewPassword').value;
       if (p1 !== p2) { showAlert('passAlert', 'Konfirmasi password baru tidak sama.'); return; }
       const btn = document.getElementById('passSaveBtn'); btn.disabled = true;
+      setLoading(true, 'Memperbarui password...');
       try {
         const { error } = await supabaseClient.auth.updateUser({ password: p1 });
         if (error) throw error;
         document.getElementById('newPassword').value = '';
         document.getElementById('confirmNewPassword').value = '';
         showAlert('passAlert', 'Password berhasil diperbarui!', 'success');
+        showToast('Password berhasil diperbarui!');
       } catch (err) { showAlert('passAlert', err.message || 'Gagal mengganti password.'); }
-      finally { btn.disabled = false; }
+      finally { btn.disabled = false; setLoading(false); }
     }
 
     function updateSummaryCards() {
@@ -797,9 +1008,7 @@
         if (totalRab > target && target > 0) {
           rabWarn.innerHTML = `<strong>Peringatan Anggaran:</strong> Total RAB (<strong>${formatRp(totalRab)}</strong>) melebihi Target Budget sebesar <strong>${formatRp(totalRab - target)}</strong>.`;
           rabWarn.classList.remove('hidden');
-        } else {
-          rabWarn.classList.add('hidden');
-        }
+        } else rabWarn.classList.add('hidden');
       }
 
       const dueList = [];
@@ -829,7 +1038,7 @@
       const wsId = state.workspace.id;
       document.getElementById('currentUserMeta').textContent = `${state.member.display_name} (${state.member.role}) · ${state.user.email}`;
       document.getElementById('heroCoupleName').textContent = state.workspace.couple_name;
-      document.getElementById('workspaceInviteCode').textContent = state.workspace.invite_code;
+      renderInviteCode();
 
       document.getElementById('profDisplayName').value = state.member.display_name || '';
       document.getElementById('profRole').value = state.member.role || 'CPP';
@@ -843,9 +1052,10 @@
         startLiveCountdown(state.workspace.wedding_date);
       }
 
-      const [rabRes, txRes, clRes, sesRes, venRes, gstRes, drRes, rdRes, memRes, logRes] = await Promise.all([
+      const [rabRes, txRes, savRes, clRes, sesRes, venRes, gstRes, drRes, rdRes, memRes, logRes] = await Promise.all([
         supabaseClient.from('rab_categories').select('*').eq('workspace_id', wsId).order('sort_order').order('created_at'),
         supabaseClient.from('transactions').select('*').eq('workspace_id', wsId).order('paid_at', { ascending:false }).order('created_at', { ascending:false }),
+        supabaseClient.from('wedding_savings').select('*').eq('workspace_id', wsId).order('entry_date', { ascending:false }).order('created_at', { ascending:false }),
         supabaseClient.from('checklists').select('*').eq('workspace_id', wsId).order('phase').order('title'),
         supabaseClient.from('seserahan').select('*').eq('workspace_id', wsId).order('updated_at', { ascending:false }),
         supabaseClient.from('vendors').select('*').eq('workspace_id', wsId).order('updated_at', { ascending:false }),
@@ -853,18 +1063,18 @@
         supabaseClient.from('dresscodes').select('*').eq('workspace_id', wsId).order('group_name'),
         supabaseClient.from('rundown').select('*').eq('workspace_id', wsId).order('start_time'),
         supabaseClient.from('workspace_members').select('display_name, role').eq('workspace_id', wsId),
-        supabaseClient.from('activity_logs').select('*').eq('workspace_id', wsId).order('created_at', { ascending:false }).limit(8)
+        supabaseClient.from('activity_logs').select('*').eq('workspace_id', wsId).order('created_at', { ascending:false }).limit(10)
       ]);
 
-      state.rab = rabRes.data || []; state.tx = txRes.data || []; state.checklists = clRes.data || [];
-      state.seserahan = sesRes.data || []; state.vendors = venRes.data || []; state.guests = gstRes.data || [];
-      state.dresscodes = drRes.data || []; state.rundown = rdRes.data || [];
+      state.rab = rabRes.data || []; state.tx = txRes.data || []; state.savings = savRes.data || [];
+      state.checklists = clRes.data || []; state.seserahan = sesRes.data || []; state.vendors = venRes.data || [];
+      state.guests = gstRes.data || []; state.dresscodes = drRes.data || []; state.rundown = rdRes.data || [];
 
       updateSummaryCards();
       document.getElementById('memberList').innerHTML = (memRes.data || []).map(m => `<div class="member-pill">${esc(m.display_name)} <span class="member-role">${esc(m.role)}</span></div>`).join('');
       const logs = logRes.data || [];
       document.getElementById('activityLogList').innerHTML = logs.length
-        ? logs.map(l => `<div class="log-item"><div><strong>${esc(l.actor_name)}:</strong> ${esc(l.action_text)}</div><div class="log-time">${new Date(l.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short'})}</div></div>`).join('')
+        ? logs.map(l => `<div class="log-item"><div><strong>${esc(l.actor_name)}:</strong> ${esc(l.action_text)}</div><div class="log-time">${formatLogDateTime(l.created_at)}</div></div>`).join('')
         : '<div class="empty-state">Belum ada aktivitas tercatat.</div>';
 
       renderModules();
@@ -878,25 +1088,118 @@
     };
 
     function renderModules() {
+      // RAB + TOTAL + PROGRESS BAR
       const spentByCat = {};
       state.tx.forEach(t => { if (t.category_id) spentByCat[t.category_id] = (spentByCat[t.category_id] || 0) + Number(t.amount || 0); });
-      document.getElementById('rabList').innerHTML = state.rab.length ? `
-        <table class="data-table"><thead><tr><th>Pos Anggaran</th><th class="td-num">Estimasi</th><th class="td-num">Realisasi</th><th class="td-num">Sisa</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>
-        ${state.rab.map(r => {
-          const spent = spentByCat[r.id] || 0, sisa = Number(r.estimated_budget || 0) - spent;
-          return `<tr><td><strong>${esc(r.name)}</strong></td><td class="td-num">${formatRp(r.estimated_budget)}</td><td class="td-num">${formatRp(spent)}</td>
-          <td class="td-num" style="color:${sisa<0?'var(--danger)':'var(--success)'};font-weight:700;">${formatRp(sisa)}</td>
-          <td>${esc(r.notes||'-')}</td>
-          <td><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('rab','${r.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('rab_categories','${r.id}','Menghapus pos RAB ${esc(r.name)}')">Hapus</button></div></td></tr>`;
-        }).join('')}</tbody></table>` : '<div class="empty-state">Belum ada pos RAB.</div>';
+      const totalEstRab = state.rab.reduce((s, r) => s + Number(r.estimated_budget || 0), 0);
+      const totalSpentRab = state.rab.reduce((s, r) => s + (spentByCat[r.id] || 0), 0);
+      const totalSisaRab = totalEstRab - totalSpentRab;
+      const pctRab = totalEstRab > 0 ? Math.round((totalSpentRab / totalEstRab) * 100) : 0;
 
+      const progBox = document.getElementById('rabProgressBox');
+      if (state.rab.length) {
+        progBox.classList.remove('hidden');
+        document.getElementById('rabProgressPct').textContent = `${pctRab}% terpakai`;
+        const bar = document.getElementById('rabProgressBar');
+        bar.style.width = `${Math.min(100, Math.max(0, pctRab))}%`;
+        bar.className = `progress-fill ${pctRab > 100 ? 'bar-danger' : (pctRab >= 80 ? 'bar-warn' : 'bar-ok')}`;
+        document.getElementById('rabTotalEst').textContent = formatRp(totalEstRab);
+        document.getElementById('rabTotalSpent').textContent = formatRp(totalSpentRab);
+        const remEl = document.getElementById('rabTotalRem');
+        remEl.textContent = formatRp(totalSisaRab);
+        remEl.style.color = totalSisaRab < 0 ? 'var(--danger)' : 'var(--emerald)';
+      } else {
+        progBox.classList.add('hidden');
+      }
+
+      document.getElementById('rabList').innerHTML = state.rab.length ? `
+        <table class="data-table">
+          <thead><tr><th>Pos Anggaran</th><th class="td-num">Estimasi</th><th class="td-num">Realisasi</th><th class="td-num">Sisa</th><th>Catatan</th><th>Aksi</th></tr></thead>
+          <tbody>
+          ${state.rab.map(r => {
+            const spent = spentByCat[r.id] || 0, sisa = Number(r.estimated_budget || 0) - spent;
+            return `<tr>
+              <td class="cell-title"><strong>${esc(r.name)}</strong></td>
+              <td class="td-num" data-label="Estimasi RAB">${formatRp(r.estimated_budget)}</td>
+              <td class="td-num" data-label="Realisasi">${formatRp(spent)}</td>
+              <td class="td-num" data-label="Sisa" style="color:${sisa<0?'var(--danger)':'var(--success)'};font-weight:700;">${formatRp(sisa)}</td>
+              <td data-label="Catatan">${esc(r.notes||'-')}</td>
+              <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('rab','${r.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('rab_categories','${r.id}','Menghapus pos RAB ${esc(r.name)}')">Hapus</button></div></td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td class="cell-title">Total Keseluruhan</td>
+              <td class="td-num" data-label="Total Estimasi">${formatRp(totalEstRab)}</td>
+              <td class="td-num" data-label="Total Realisasi">${formatRp(totalSpentRab)}</td>
+              <td class="td-num" data-label="Total Sisa" style="color:${totalSisaRab<0?'var(--danger)':'var(--success)'};">${formatRp(totalSisaRab)}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>` : '<div class="empty-state">Belum ada pos RAB.</div>';
+
+      // TRANSAKSI
       const catMap = Object.fromEntries(state.rab.map(r => [r.id, r.name]));
       document.getElementById('txList').innerHTML = state.tx.length ? `
         <table class="data-table"><thead><tr><th>Transaksi</th><th>Kategori</th><th>Jenis</th><th>Sumber</th><th>Tanggal</th><th class="td-num">Nominal</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>
-        ${state.tx.map(t => `<tr><td><strong>${esc(t.title)}</strong></td><td>${esc(catMap[t.category_id]||'-')}</td><td><span class="chip chip-gold">${esc(t.payment_type)}</span></td><td>${esc(t.funding_source)}</td><td>${esc(t.paid_at)}</td><td class="td-num"><strong>${formatRp(t.amount)}</strong></td>
-        <td>${esc(t.notes||'-')}</td>
-        <td><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('tx','${t.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('transactions','${t.id}','Menghapus transaksi ${esc(t.title)}')">Hapus</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada pembayaran tercatat.</div>';
+        ${state.tx.map(t => `<tr>
+          <td class="cell-title"><strong>${esc(t.title)}</strong></td>
+          <td data-label="Kategori">${esc(catMap[t.category_id]||'-')}</td>
+          <td data-label="Jenis"><span class="chip chip-gold">${esc(t.payment_type)}</span></td>
+          <td data-label="Sumber">${esc(t.funding_source)}</td>
+          <td data-label="Tanggal">${esc(t.paid_at)}</td>
+          <td class="td-num" data-label="Nominal"><strong>${formatRp(t.amount)}</strong></td>
+          <td data-label="Catatan">${esc(t.notes||'-')}</td>
+          <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('tx','${t.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('transactions','${t.id}','Menghapus transaksi ${esc(t.title)}')">Hapus</button></div></td>
+        </tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada pembayaran tercatat.</div>';
 
+      // TABUNGAN / DANA TERKUMPUL (STANDALONE: SETORAN & PENARIKAN)
+      const totalIn = state.savings.filter(x => x.entry_type === 'Setoran').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalOut = state.savings.filter(x => x.entry_type === 'Penarikan').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const savBalance = totalIn - totalOut;
+      const targetBudget = Number(state.workspace.target_budget || 0);
+      const savPct = targetBudget > 0 ? Math.round((savBalance / targetBudget) * 100) : 0;
+
+      document.getElementById('savingsProgressPct').textContent = targetBudget > 0 ? `${Math.max(0, savPct)}% dari target` : 'Target belum diisi';
+      const savBar = document.getElementById('savingsProgressBar');
+      savBar.style.width = `${Math.min(100, Math.max(0, savPct))}%`;
+      savBar.className = `progress-fill ${savBalance < 0 ? 'bar-danger' : 'bar-ok'}`;
+      document.getElementById('savingsTotalIn').textContent = formatRp(totalIn);
+      document.getElementById('savingsTotalOut').textContent = formatRp(totalOut);
+      const balEl = document.getElementById('savingsBalance');
+      balEl.textContent = formatRp(savBalance);
+      balEl.style.color = savBalance < 0 ? 'var(--danger)' : 'var(--emerald)';
+
+      document.getElementById('savingsList').innerHTML = state.savings.length ? `
+        <table class="data-table">
+          <thead><tr><th>Sumber / Tujuan</th><th>Jenis</th><th>Rekening / Tempat</th><th>Tanggal</th><th class="td-num">Nominal</th><th>Catatan</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${state.savings.map(sv => {
+              const isOut = sv.entry_type === 'Penarikan';
+              return `<tr>
+                <td class="cell-title"><strong>${esc(sv.source_name)}</strong></td>
+                <td data-label="Jenis"><span class="chip ${isOut?'chip-danger':'chip-gold'}">${isOut?'Penarikan (-)':'Setoran (+)'}</span></td>
+                <td data-label="Rekening / Tempat">${esc(sv.account_place||'-')}</td>
+                <td data-label="Tanggal">${esc(sv.entry_date)}</td>
+                <td class="td-num" data-label="Nominal" style="color:${isOut?'var(--danger)':'var(--success)'};font-weight:700;">${isOut?'-':'+'}${formatRp(sv.amount)}</td>
+                <td data-label="Catatan">${esc(sv.notes||'-')}</td>
+                <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('savings','${sv.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('wedding_savings','${sv.id}','Menghapus catatan tabungan ${esc(sv.source_name)}')">Hapus</button></div></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td class="cell-title">Ringkasan Saldo</td>
+              <td class="td-num" data-label="Total Setoran (+)" style="color:var(--success);">+${formatRp(totalIn)}</td>
+              <td class="td-num" data-label="Total Penarikan (-)" style="color:var(--danger);">-${formatRp(totalOut)}</td>
+              <td class="td-num" data-label="Saldo Akhir" style="color:${savBalance<0?'var(--danger)':'var(--emerald)'};">${formatRp(savBalance)}</td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>` : '<div class="empty-state">Belum ada catatan tabungan. Klik <strong>+ Catat Tabungan</strong> untuk mulai mencatat setoran atau penarikan.</div>';
+
+      // CHECKLIST
       const prepItems = state.checklists.filter(c => c.module === 'Persiapan');
       const grouped = {};
       prepItems.forEach(c => {
@@ -905,81 +1208,119 @@
         if (!grouped[label]) grouped[label] = [];
         grouped[label].push(c);
       });
-
       const sortedPhases = Object.keys(grouped).sort((a, b) => phaseSortKey(b) - phaseSortKey(a));
       document.getElementById('checklistList').innerHTML = sortedPhases.length ? `
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr><th>Tugas</th><th>Target Tanggal</th><th>PIC</th><th>Catatan</th><th>Status (Klik)</th><th>Aksi</th></tr>
-            </thead>
-            <tbody>
-              ${sortedPhases.map(phase => {
-                const items = grouped[phase];
-                const done = items.filter(i => i.status === 'Selesai').length;
-                const headerRow = `<tr class="phase-row"><td colspan="6"><div class="phase-row-inner"><span>${esc(phase)}</span><span class="phase-badge">${done} / ${items.length} selesai</span></div></td></tr>`;
-                const dataRows = items.map(c => {
-                  const next = c.status === 'Belum' ? 'Proses' : (c.status === 'Proses' ? 'Selesai' : 'Belum');
-                  const tgl = c.due_date ? new Date(c.due_date + 'T00:00:00').toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' }) : '-';
-                  return `<tr>
-                    <td style="${c.status==='Selesai'?'text-decoration:line-through;opacity:0.65;':''}"><strong>${esc(c.title)}</strong></td>
-                    <td style="white-space:nowrap;">${tgl}</td><td>${esc(c.pic)}</td><td>${esc(c.notes || '-')}</td>
-                    <td><button type="button" class="status-btn ${statusBtnClass(c.status)}" onclick="updateStatusFast('checklists','${c.id}','${next}','Mengubah status ${esc(c.title)} → ${next}')">${statusIcon(c.status)} ${esc(c.status)}</button></td>
-                    <td><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('checklist','${c.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('checklists','${c.id}','Menghapus ${esc(c.title)}')">Hapus</button></div></td>
-                  </tr>`;
-                }).join('');
-                return headerRow + dataRows;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>` : '<div class="empty-state">Belum ada tugas persiapan.</div>';
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Tugas</th><th>Target Tanggal</th><th>PIC</th><th>Catatan</th><th>Status (Klik)</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${sortedPhases.map(phase => {
+              const items = grouped[phase];
+              const done = items.filter(i => i.status === 'Selesai').length;
+              return `<tr class="phase-row"><td colspan="6"><div class="phase-row-inner"><span>${esc(phase)}</span><span class="phase-badge">${done} / ${items.length} selesai</span></div></td></tr>` +
+              items.map(c => {
+                const next = c.status === 'Belum' ? 'Proses' : (c.status === 'Proses' ? 'Selesai' : 'Belum');
+                const tgl = c.due_date ? new Date(c.due_date + 'T00:00:00').toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' }) : '-';
+                return `<tr>
+                  <td class="cell-title" style="${c.status==='Selesai'?'text-decoration:line-through;opacity:0.65;':''}"><strong>${esc(c.title)}</strong></td>
+                  <td data-label="Target Tanggal">${tgl}</td>
+                  <td data-label="PIC">${esc(c.pic)}</td>
+                  <td data-label="Catatan">${esc(c.notes || '-')}</td>
+                  <td data-label="Status"><button type="button" class="status-btn ${statusBtnClass(c.status)}" onclick="updateStatusFast('checklists','${c.id}','${next}','Mengubah status ${esc(c.title)} → ${next}')">${statusIcon(c.status)} ${esc(c.status)}</button></td>
+                  <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('checklist','${c.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('checklists','${c.id}','Menghapus ${esc(c.title)}')">Hapus</button></div></td>
+                </tr>`;
+              }).join('');
+            }).join('')}
+          </tbody>
+        </table></div>` : '<div class="empty-state">Belum ada tugas persiapan.</div>';
 
+      // KUA
       const kuaItems = state.checklists.filter(c => c.module === 'Berkas KUA');
       document.getElementById('kuaList').innerHTML = kuaItems.length ? `
         <table class="data-table"><thead><tr><th>Berkas KUA</th><th>Fase</th><th>PIC</th><th>Catatan</th><th>Status (Klik)</th><th>Aksi</th></tr></thead><tbody>
         ${kuaItems.map(c => {
           const next = c.status === 'Belum' ? 'Proses' : (c.status === 'Proses' ? 'Selesai' : 'Belum');
-          return `<tr><td style="${c.status==='Selesai'?'text-decoration:line-through;opacity:0.65;':''}"><strong>${esc(c.title)}</strong></td><td>${esc(c.phase)}</td><td>${esc(c.pic)}</td><td>${esc(c.notes||'-')}</td>
-          <td><button type="button" class="status-btn ${statusBtnClass(c.status)}" onclick="updateStatusFast('checklists','${c.id}','${next}','Mengubah status ${esc(c.title)} → ${next}')">${statusIcon(c.status)} ${esc(c.status)}</button></td>
-          <td><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('kua','${c.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('checklists','${c.id}','Menghapus ${esc(c.title)}')">Hapus</button></div></td></tr>`;
+          return `<tr>
+            <td class="cell-title" style="${c.status==='Selesai'?'text-decoration:line-through;opacity:0.65;':''}"><strong>${esc(c.title)}</strong></td>
+            <td data-label="Fase">${esc(c.phase)}</td>
+            <td data-label="PIC">${esc(c.pic)}</td>
+            <td data-label="Catatan">${esc(c.notes||'-')}</td>
+            <td data-label="Status"><button type="button" class="status-btn ${statusBtnClass(c.status)}" onclick="updateStatusFast('checklists','${c.id}','${next}','Mengubah status ${esc(c.title)} → ${next}')">${statusIcon(c.status)} ${esc(c.status)}</button></td>
+            <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('kua','${c.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('checklists','${c.id}','Menghapus ${esc(c.title)}')">Hapus</button></div></td>
+          </tr>`;
         }).join('')}</tbody></table>` : '<div class="empty-state">Belum ada berkas KUA.</div>';
 
+      // SESERAHAN
       document.getElementById('seserahanList').innerHTML = state.seserahan.length ? `
         <table class="data-table"><thead><tr><th>Barang</th><th>Jenis</th><th>Toko</th><th class="td-num">Estimasi</th><th class="td-num">Aktual</th><th>Catatan</th><th>Status (Klik)</th><th>Aksi</th></tr></thead><tbody>
         ${state.seserahan.map(s => {
           const next = s.status === 'Belum Beli' ? 'Sudah Beli' : (s.status === 'Sudah Beli' ? 'Sudah Dihias' : 'Belum Beli');
-          return `<tr><td><strong>${esc(s.item_name)}</strong></td><td>${esc(s.item_type)}</td><td>${esc(s.brand_store||'-')}</td><td class="td-num">${formatRp(s.estimated_price)}</td><td class="td-num"><strong>${formatRp(s.actual_price)}</strong></td><td>${esc(s.notes||'-')}</td>
-          <td><button type="button" class="status-btn ${statusBtnClass(s.status)}" onclick="updateStatusFast('seserahan','${s.id}','${next}','Mengubah seserahan ${esc(s.item_name)} → ${next}')">${statusIcon(s.status)} ${esc(s.status)}</button></td>
-          <td><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('seserahan','${s.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('seserahan','${s.id}','Menghapus seserahan ${esc(s.item_name)}')">Hapus</button></div></td></tr>`;
+          return `<tr>
+            <td class="cell-title"><strong>${esc(s.item_name)}</strong></td>
+            <td data-label="Jenis">${esc(s.item_type)}</td>
+            <td data-label="Toko">${esc(s.brand_store||'-')}</td>
+            <td class="td-num" data-label="Estimasi">${formatRp(s.estimated_price)}</td>
+            <td class="td-num" data-label="Aktual"><strong>${formatRp(s.actual_price)}</strong></td>
+            <td data-label="Catatan">${esc(s.notes||'-')}</td>
+            <td data-label="Status"><button type="button" class="status-btn ${statusBtnClass(s.status)}" onclick="updateStatusFast('seserahan','${s.id}','${next}','Mengubah seserahan ${esc(s.item_name)} → ${next}')">${statusIcon(s.status)} ${esc(s.status)}</button></td>
+            <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('seserahan','${s.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('seserahan','${s.id}','Menghapus seserahan ${esc(s.item_name)}')">Hapus</button></div></td>
+          </tr>`;
         }).join('')}</tbody></table>` : '<div class="empty-state">Belum ada barang seserahan.</div>';
 
+      // VENDOR
       const vNext = { Tanya:'Survey', Survey:'Booking', Booking:'Deal', Deal:'Tanya', Batal:'Tanya' };
       document.getElementById('vendorList').innerHTML = state.vendors.length ? `
         <table class="data-table"><thead><tr><th>Vendor</th><th>Kategori</th><th class="td-num">Harga Paket</th><th>Catatan</th><th>Status (Klik)</th><th>Aksi</th></tr></thead><tbody>
         ${state.vendors.map(v => {
           const wa = v.wa_number ? `https://wa.me/${v.wa_number.replace(/\D/g,'').replace(/^0/,'62')}` : '';
           const nxt = vNext[v.status] || 'Survey';
-          return `<tr><td><strong>${esc(v.name)}</strong></td><td>${esc(v.category_name)}</td><td class="td-num"><strong>${formatRp(v.package_price)}</strong></td><td>${esc(v.notes||'-')}</td>
-          <td><button type="button" class="status-btn ${statusBtnClass(v.status)}" onclick="updateStatusFast('vendors','${v.id}','${nxt}','Mengubah vendor ${esc(v.name)} → ${nxt}')">${statusIcon(v.status)} ${esc(v.status)}</button></td>
-          <td><div class="td-actions">${wa?`<a class="btn-edit-sm" style="text-decoration:none;" href="${wa}" target="_blank" rel="noopener">WA</a>`:''}<button class="btn-edit-sm" onclick="openModal('vendor','${v.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('vendors','${v.id}','Menghapus vendor ${esc(v.name)}')">Hapus</button></div></td></tr>`;
+          return `<tr>
+            <td class="cell-title"><strong>${esc(v.name)}</strong></td>
+            <td data-label="Kategori">${esc(v.category_name)}</td>
+            <td class="td-num" data-label="Harga Paket"><strong>${formatRp(v.package_price)}</strong></td>
+            <td data-label="Catatan">${esc(v.notes||'-')}</td>
+            <td data-label="Status"><button type="button" class="status-btn ${statusBtnClass(v.status)}" onclick="updateStatusFast('vendors','${v.id}','${nxt}','Mengubah vendor ${esc(v.name)} → ${nxt}')">${statusIcon(v.status)} ${esc(v.status)}</button></td>
+            <td data-label="Aksi"><div class="td-actions">${wa?`<a class="btn-edit-sm" style="text-decoration:none;" href="${wa}" target="_blank" rel="noopener">WA</a>`:''}<button class="btn-edit-sm" onclick="openModal('vendor','${v.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('vendors','${v.id}','Menghapus vendor ${esc(v.name)}')">Hapus</button></div></td>
+          </tr>`;
         }).join('')}</tbody></table>` : '<div class="empty-state">Belum ada data vendor.</div>';
 
+      // TAMU
       const totalPax = state.guests.reduce((s, g) => s + Number(g.pax_estimate || 0), 0);
       document.getElementById('guestSummary').textContent = `${state.guests.length} undangan · estimasi ${totalPax} porsi katering`;
       document.getElementById('guestList').innerHTML = state.guests.length ? `
         <table class="data-table"><thead><tr><th>Nama Tamu</th><th>Pihak</th><th>Undangan</th><th class="td-num">Estimasi Pax</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>
-        ${state.guests.map(g => `<tr><td><strong>${esc(g.name)}</strong></td><td><span class="chip">${esc(g.side)}</span></td><td>${esc(g.invitation_type)}</td><td class="td-num"><strong>${g.pax_estimate} org</strong></td><td>${esc(g.notes||'-')}</td>
-        <td><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('guest','${g.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('guests','${g.id}','Menghapus tamu ${esc(g.name)}')">Hapus</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada daftar tamu.</div>';
+        ${state.guests.map(g => `<tr>
+          <td class="cell-title"><strong>${esc(g.name)}</strong></td>
+          <td data-label="Pihak"><span class="chip">${esc(g.side)}</span></td>
+          <td data-label="Undangan">${esc(g.invitation_type)}</td>
+          <td class="td-num" data-label="Estimasi Pax"><strong>${g.pax_estimate} org</strong></td>
+          <td data-label="Catatan">${esc(g.notes||'-')}</td>
+          <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('guest','${g.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('guests','${g.id}','Menghapus tamu ${esc(g.name)}')">Hapus</button></div></td>
+        </tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada daftar tamu.</div>';
 
+      // DRESSCODE
       document.getElementById('dresscodeList').innerHTML = state.dresscodes.length ? `
         <table class="data-table"><thead><tr><th>Kelompok</th><th>Warna / Tema</th><th class="td-num">Jumlah</th><th>Ukuran</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>
-        ${state.dresscodes.map(d => `<tr><td><strong>${esc(d.group_name)}</strong></td><td>${esc(d.color_theme||'-')}</td><td class="td-num">${d.fabric_qty} pcs</td><td>${esc(d.size_notes||'-')}</td><td>${esc(d.notes||'-')}</td>
-        <td><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('dresscode','${d.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('dresscodes','${d.id}','Menghapus dresscode ${esc(d.group_name)}')">Hapus</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada data dresscode.</div>';
+        ${state.dresscodes.map(d => `<tr>
+          <td class="cell-title"><strong>${esc(d.group_name)}</strong></td>
+          <td data-label="Warna / Tema">${esc(d.color_theme||'-')}</td>
+          <td class="td-num" data-label="Jumlah">${d.fabric_qty} pcs</td>
+          <td data-label="Ukuran">${esc(d.size_notes||'-')}</td>
+          <td data-label="Catatan">${esc(d.notes||'-')}</td>
+          <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('dresscode','${d.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('dresscodes','${d.id}','Menghapus dresscode ${esc(d.group_name)}')">Hapus</button></div></td>
+        </tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada data dresscode.</div>';
 
+      // RUNDOWN
       document.getElementById('rundownList').innerHTML = state.rundown.length ? `
         <table class="data-table"><thead><tr><th>Waktu</th><th>Sesi</th><th>Kegiatan</th><th>PIC / Panitia</th><th>Lokasi</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>
-        ${state.rundown.map(r => `<tr><td style="white-space:nowrap;">${esc((r.start_time||'').slice(0,5))}–${esc((r.end_time||'').slice(0,5))}</td><td><span class="chip chip-gold">${esc(r.session_name)}</span></td><td><strong>${esc(r.activity)}</strong></td><td>${esc(r.pic_name||'-')}</td><td>${esc(r.location||'-')}</td><td>${esc(r.notes||'-')}</td>
-        <td><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('rundown','${r.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('rundown','${r.id}','Menghapus rundown ${esc(r.activity)}')">Hapus</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada susunan acara.</div>';
+        ${state.rundown.map(r => `<tr>
+          <td class="cell-title"><strong>${esc(r.activity)}</strong></td>
+          <td data-label="Waktu">${esc((r.start_time||'').slice(0,5))}–${esc((r.end_time||'').slice(0,5))}</td>
+          <td data-label="Sesi"><span class="chip chip-gold">${esc(r.session_name)}</span></td>
+          <td data-label="PIC / Panitia">${esc(r.pic_name||'-')}</td>
+          <td data-label="Lokasi">${esc(r.location||'-')}</td>
+          <td data-label="Catatan">${esc(r.notes||'-')}</td>
+          <td data-label="Aksi"><div class="td-actions"><button class="btn-edit-sm" onclick="openModal('rundown','${r.id}')">Edit</button><button class="btn-danger-ghost" onclick="deleteRow('rundown','${r.id}','Menghapus rundown ${esc(r.activity)}')">Hapus</button></div></td>
+        </tr>`).join('')}</tbody></table>` : '<div class="empty-state">Belum ada susunan acara.</div>';
     }
 
     async function updateStatusFast(table, id, newStatus, logText) {
@@ -990,23 +1331,33 @@
       item.status = newStatus;
       updateSummaryCards();
       renderModules();
-
       const { error } = await supabaseClient.from(table).update({ status: newStatus }).eq('id', id);
       if (error) {
         item.status = oldStatus;
         updateSummaryCards();
         renderModules();
-        alert('Gagal menyimpan status: ' + error.message);
+        showToast('Gagal menyimpan status: ' + error.message, 'error');
         return;
       }
       logActivity(logText);
+      showToast(`Status diubah ke "${newStatus}"`);
     }
 
     async function deleteRow(table, id, logText) {
-      if (!confirm('Hapus item ini?')) return;
-      await supabaseClient.from(table).delete().eq('id', id);
-      logActivity(logText);
-      await refreshAllData();
+      const ok = await askConfirm('Yakin ingin menghapus item ini secara permanen?');
+      if (!ok) return;
+      setLoading(true, 'Menghapus data...');
+      try {
+        const { error } = await supabaseClient.from(table).delete().eq('id', id);
+        if (error) throw error;
+        logActivity(logText);
+        await refreshAllData();
+        showToast('Data berhasil dihapus.');
+      } catch (err) {
+        showToast('Gagal menghapus: ' + (err.message || err), 'error');
+      } finally {
+        setLoading(false);
+      }
     }
 
     function openModal(type, editId = null) {
@@ -1019,6 +1370,7 @@
       let d = {};
       if (type==='rab') d = find(state.rab);
       if (type==='tx') d = find(state.tx);
+      if (type==='savings') d = find(state.savings);
       if (type==='checklist' || type==='kua') d = find(state.checklists);
       if (type==='seserahan') d = find(state.seserahan);
       if (type==='vendor') d = find(state.vendors);
@@ -1027,89 +1379,17 @@
       if (type==='rundown') d = find(state.rundown);
 
       const notesField = `<div class="form-group"><label class="form-label">Catatan</label><input class="form-input" name="notes" value="${esc(d.notes||'')}" placeholder="Tambahkan catatan jika perlu" /></div>`;
-
       const forms = {
-        rab: ['Pos RAB', `
-          <div class="form-group"><label class="form-label">Nama Pos Anggaran</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div>
-          <div class="form-group"><label class="form-label">Estimasi Biaya (Rp)</label><input class="form-input" type="number" name="estimated_budget" value="${d.estimated_budget??''}" required min="0" /></div>${notesField}`],
-        tx: ['Pembayaran / Realisasi', `
-          <div class="form-group"><label class="form-label">Judul Transaksi</label><input class="form-input" name="title" value="${esc(d.title||'')}" required /></div>
-          <div class="form-group"><label class="form-label">Kategori RAB</label><select class="form-select" name="category_id">${catOpts(d.category_id)}</select></div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Nominal (Rp)</label><input class="form-input" type="number" name="amount" value="${d.amount??''}" required min="0" /></div>
-            <div class="form-group"><label class="form-label">Jenis Bayar</label><select class="form-select" name="payment_type"><option ${sel(d.payment_type,'DP')}>DP</option><option ${sel(d.payment_type,'Cicilan')}>Cicilan</option><option ${sel(d.payment_type,'Lunas')}>Lunas</option><option ${sel(d.payment_type,'Langsung')}>Langsung</option></select></div>
-          </div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Sumber Dana</label><select class="form-select" name="funding_source"><option ${sel(d.funding_source,'Tabungan Bersama')}>Tabungan Bersama</option><option ${sel(d.funding_source,'CPP')}>CPP</option><option ${sel(d.funding_source,'CPW')}>CPW</option><option ${sel(d.funding_source,'Orang Tua')}>Orang Tua</option></select></div>
-            <div class="form-group"><label class="form-label">Tanggal Bayar</label><input class="form-input" type="date" name="paid_at" value="${d.paid_at||new Date().toISOString().slice(0,10)}" required /></div>
-          </div>${notesField}`],
-        checklist: ['Tugas Checklist', `
-          <div class="form-group"><label class="form-label">Apa yang akan dilakukan?</label><input class="form-input" name="title" value="${esc(d.title||'')}" required placeholder="Contoh: Fitting baju pengantin" /></div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Target Tanggal</label><input class="form-input" type="date" name="due_date" value="${d.due_date||''}" onchange="previewChecklistPhase(this.value)" /></div>
-            <div class="form-group"><label class="form-label">Fase (otomatis jika isi tanggal)</label><input class="form-input" name="phase" value="${esc(d.phase||'H-3 Bulan')}" required /></div>
-          </div>
-          <div id="phaseAutoPreview" class="phase-preview ${d.due_date?'':'hidden'}">${d.due_date ? 'Otomatis masuk kelompok: <strong>' + calcPhaseFromDate(d.due_date, state.workspace?.wedding_date) + '</strong>' : ''}</div>
-          <div class="form-group" style="margin-top:10px;"><label class="form-label">PIC</label><select class="form-select" name="pic"><option ${sel(d.pic,'Berdua')}>Berdua</option><option ${sel(d.pic,'CPP')}>CPP</option><option ${sel(d.pic,'CPW')}>CPW</option><option ${sel(d.pic,'Keluarga')}>Keluarga</option></select></div>${notesField}`],
-        kua: ['Berkas KUA / Administrasi', `
-          <div class="form-group"><label class="form-label">Nama Berkas</label><input class="form-input" name="title" value="${esc(d.title||'')}" required /></div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Target Waktu</label><input class="form-input" name="phase" value="${esc(d.phase||'H-1 Bulan')}" required /></div>
-            <div class="form-group"><label class="form-label">PIC</label><select class="form-select" name="pic"><option ${sel(d.pic,'CPP')}>CPP</option><option ${sel(d.pic,'CPW')}>CPW</option><option ${sel(d.pic,'Berdua')}>Berdua</option><option ${sel(d.pic,'Keluarga')}>Keluarga</option></select></div>
-          </div>${notesField}`],
-        seserahan: ['Barang Seserahan / Mahar', `
-          <div class="form-group"><label class="form-label">Nama Barang</label><input class="form-input" name="item_name" value="${esc(d.item_name||'')}" required /></div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Jenis</label><input class="form-input" name="item_type" value="${esc(d.item_type||'Ibadah')}" required /></div>
-            <div class="form-group"><label class="form-label">Toko / Merek</label><input class="form-input" name="brand_store" value="${esc(d.brand_store||'')}" /></div>
-          </div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Estimasi (Rp)</label><input class="form-input" type="number" name="estimated_price" value="${d.estimated_price??0}" min="0" /></div>
-            <div class="form-group"><label class="form-label">Harga Aktual (Rp)</label><input class="form-input" type="number" name="actual_price" value="${d.actual_price??0}" min="0" /></div>
-          </div>${notesField}`],
-        vendor: ['Vendor', `
-          <div class="form-group"><label class="form-label">Nama Vendor</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Kategori</label><input class="form-input" name="category_name" value="${esc(d.category_name||'')}" required /></div>
-            <div class="form-group"><label class="form-label">Harga Paket (Rp)</label><input class="form-input" type="number" name="package_price" value="${d.package_price??0}" min="0" /></div>
-          </div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">No. WhatsApp</label><input class="form-input" name="wa_number" value="${esc(d.wa_number||'')}" /></div>
-            <div class="form-group"><label class="form-label">Status</label><select class="form-select" name="status"><option ${sel(d.status,'Tanya')}>Tanya</option><option ${sel(d.status,'Survey')}>Survey</option><option ${sel(d.status,'Booking')}>Booking</option><option ${sel(d.status,'Deal')}>Deal</option></select></div>
-          </div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Jatuh Tempo DP</label><input class="form-input" type="date" name="dp_due_date" value="${d.dp_due_date||''}" /></div>
-            <div class="form-group"><label class="form-label">Nominal DP (Rp)</label><input class="form-input" type="number" name="dp_amount" value="${d.dp_amount??0}" min="0" /></div>
-          </div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Jatuh Tempo Pelunasan</label><input class="form-input" type="date" name="final_due_date" value="${d.final_due_date||''}" /></div>
-            <div class="form-group"><label class="form-label">Nominal Pelunasan (Rp)</label><input class="form-input" type="number" name="final_amount" value="${d.final_amount??0}" min="0" /></div>
-          </div>${notesField}`],
-        guest: ['Daftar Tamu', `
-          <div class="form-group"><label class="form-label">Nama Tamu</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Pihak</label><select class="form-select" name="side"><option ${sel(d.side,'Berdua')}>Berdua</option><option ${sel(d.side,'CPP')}>CPP</option><option ${sel(d.side,'CPW')}>CPW</option><option ${sel(d.side,'VIP')}>VIP</option></select></div>
-            <div class="form-group"><label class="form-label">Jenis Undangan</label><select class="form-select" name="invitation_type"><option ${sel(d.invitation_type,'Website')}>Website</option><option ${sel(d.invitation_type,'Cetak')}>Cetak</option></select></div>
-          </div>
-          <div class="form-group"><label class="form-label">Estimasi Orang Hadir</label><input class="form-input" type="number" name="pax_estimate" value="${d.pax_estimate??2}" min="1" required /></div>${notesField}`],
-        dresscode: ['Dresscode / Seragam', `
-          <div class="form-group"><label class="form-label">Kelompok</label><input class="form-input" name="group_name" value="${esc(d.group_name||'')}" required /></div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Warna / Tema</label><input class="form-input" name="color_theme" value="${esc(d.color_theme||'')}" /></div>
-            <div class="form-group"><label class="form-label">Jumlah Kain/Baju</label><input class="form-input" type="number" name="fabric_qty" value="${d.fabric_qty??0}" min="0" /></div>
-          </div>
-          <div class="form-group"><label class="form-label">Catatan Ukuran</label><input class="form-input" name="size_notes" value="${esc(d.size_notes||'')}" /></div>${notesField}`],
-        rundown: ['Panitia & Rundown', `
-          <div class="form-group"><label class="form-label">Nama Kegiatan</label><input class="form-input" name="activity" value="${esc(d.activity||'')}" required /></div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Sesi</label><select class="form-select" name="session_name"><option ${sel(d.session_name,'Akad')}>Akad</option><option ${sel(d.session_name,'Resepsi')}>Resepsi</option><option ${sel(d.session_name,'Persiapan')}>Persiapan</option></select></div>
-            <div class="form-group"><label class="form-label">PIC / Panitia</label><input class="form-input" name="pic_name" value="${esc(d.pic_name||'')}" /></div>
-          </div>
-          <div class="grid-2">
-            <div class="form-group"><label class="form-label">Jam Mulai</label><input class="form-input" type="time" name="start_time" value="${(d.start_time||'').slice(0,5)}" required /></div>
-            <div class="form-group"><label class="form-label">Jam Selesai</label><input class="form-input" type="time" name="end_time" value="${(d.end_time||'').slice(0,5)}" required /></div>
-          </div>
-          <div class="form-group"><label class="form-label">Lokasi</label><input class="form-input" name="location" value="${esc(d.location||'')}" /></div>${notesField}`]
+        rab: ['Pos RAB', `<div class="form-group"><label class="form-label">Nama Pos Anggaran</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div><div class="form-group"><label class="form-label">Estimasi Biaya (Rp)</label><input class="form-input" type="number" name="estimated_budget" value="${d.estimated_budget??''}" required min="0" /></div>${notesField}`],
+        tx: ['Pembayaran / Realisasi', `<div class="form-group"><label class="form-label">Judul Transaksi</label><input class="form-input" name="title" value="${esc(d.title||'')}" required /></div><div class="form-group"><label class="form-label">Kategori RAB</label><select class="form-select" name="category_id">${catOpts(d.category_id)}</select></div><div class="grid-2"><div class="form-group"><label class="form-label">Nominal (Rp)</label><input class="form-input" type="number" name="amount" value="${d.amount??''}" required min="0" /></div><div class="form-group"><label class="form-label">Jenis Bayar</label><select class="form-select" name="payment_type"><option ${sel(d.payment_type,'DP')}>DP</option><option ${sel(d.payment_type,'Cicilan')}>Cicilan</option><option ${sel(d.payment_type,'Lunas')}>Lunas</option><option ${sel(d.payment_type,'Langsung')}>Langsung</option></select></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Sumber Dana</label><select class="form-select" name="funding_source"><option ${sel(d.funding_source,'Tabungan Bersama')}>Tabungan Bersama</option><option ${sel(d.funding_source,'CPP')}>CPP</option><option ${sel(d.funding_source,'CPW')}>CPW</option><option ${sel(d.funding_source,'Orang Tua')}>Orang Tua</option></select></div><div class="form-group"><label class="form-label">Tanggal Bayar</label><input class="form-input" type="date" name="paid_at" value="${d.paid_at||new Date().toISOString().slice(0,10)}" required /></div></div>${notesField}`],
+        savings: ['Catatan Tabungan', `<div class="grid-2"><div class="form-group"><label class="form-label">Jenis Catatan</label><select class="form-select" name="entry_type"><option value="Setoran" ${sel(d.entry_type||'Setoran','Setoran')}>Setoran (+)</option><option value="Penarikan" ${sel(d.entry_type,'Penarikan')}>Penarikan (-)</option></select></div><div class="form-group"><label class="form-label">Tanggal</label><input class="form-input" type="date" name="entry_date" value="${d.entry_date||new Date().toISOString().slice(0,10)}" required /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Sumber / Tujuan</label><select class="form-select" name="source_name"><option ${sel(d.source_name,'Bersama')}>Bersama</option><option ${sel(d.source_name,'CPP')}>CPP</option><option ${sel(d.source_name,'CPW')}>CPW</option><option ${sel(d.source_name,'Orang Tua')}>Orang Tua</option><option ${sel(d.source_name,'Lainnya')}>Lainnya</option></select></div><div class="form-group"><label class="form-label">Nominal (Rp)</label><input class="form-input" type="number" name="amount" value="${d.amount??''}" required min="0" /></div></div><div class="form-group"><label class="form-label">Rekening / Tempat Simpan (opsional)</label><input class="form-input" name="account_place" value="${esc(d.account_place||'')}" placeholder="Contoh: BCA Bersama / Tunai" /></div>${notesField}`],
+        checklist: ['Tugas Checklist', `<div class="form-group"><label class="form-label">Apa yang akan dilakukan?</label><input class="form-input" name="title" value="${esc(d.title||'')}" required placeholder="Contoh: Fitting baju pengantin" /></div><div class="grid-2"><div class="form-group"><label class="form-label">Target Tanggal</label><input class="form-input" type="date" name="due_date" value="${d.due_date||''}" onchange="previewChecklistPhase(this.value)" /></div><div class="form-group"><label class="form-label">Fase</label><input class="form-input" name="phase" value="${esc(d.phase||'H-3 Bulan')}" required /></div></div><div id="phaseAutoPreview" class="phase-preview ${d.due_date?'':'hidden'}">${d.due_date ? 'Otomatis masuk kelompok: <strong>' + calcPhaseFromDate(d.due_date, state.workspace?.wedding_date) + '</strong>' : ''}</div><div class="form-group" style="margin-top:10px;"><label class="form-label">PIC</label><select class="form-select" name="pic"><option ${sel(d.pic,'Berdua')}>Berdua</option><option ${sel(d.pic,'CPP')}>CPP</option><option ${sel(d.pic,'CPW')}>CPW</option><option ${sel(d.pic,'Keluarga')}>Keluarga</option></select></div>${notesField}`],
+        kua: ['Berkas KUA / Administrasi', `<div class="form-group"><label class="form-label">Nama Berkas</label><input class="form-input" name="title" value="${esc(d.title||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Target Waktu</label><input class="form-input" name="phase" value="${esc(d.phase||'H-1 Bulan')}" required /></div><div class="form-group"><label class="form-label">PIC</label><select class="form-select" name="pic"><option ${sel(d.pic,'CPP')}>CPP</option><option ${sel(d.pic,'CPW')}>CPW</option><option ${sel(d.pic,'Berdua')}>Berdua</option><option ${sel(d.pic,'Keluarga')}>Keluarga</option></select></div></div>${notesField}`],
+        seserahan: ['Barang Seserahan / Mahar', `<div class="form-group"><label class="form-label">Nama Barang</label><input class="form-input" name="item_name" value="${esc(d.item_name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Jenis</label><input class="form-input" name="item_type" value="${esc(d.item_type||'Ibadah')}" required /></div><div class="form-group"><label class="form-label">Toko / Merek</label><input class="form-input" name="brand_store" value="${esc(d.brand_store||'')}" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Estimasi (Rp)</label><input class="form-input" type="number" name="estimated_price" value="${d.estimated_price??0}" min="0" /></div><div class="form-group"><label class="form-label">Harga Aktual (Rp)</label><input class="form-input" type="number" name="actual_price" value="${d.actual_price??0}" min="0" /></div></div>${notesField}`],
+        vendor: ['Vendor', `<div class="form-group"><label class="form-label">Nama Vendor</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Kategori</label><input class="form-input" name="category_name" value="${esc(d.category_name||'')}" required /></div><div class="form-group"><label class="form-label">Harga Paket (Rp)</label><input class="form-input" type="number" name="package_price" value="${d.package_price??0}" min="0" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">No. WhatsApp</label><input class="form-input" name="wa_number" value="${esc(d.wa_number||'')}" /></div><div class="form-group"><label class="form-label">Status</label><select class="form-select" name="status"><option ${sel(d.status,'Tanya')}>Tanya</option><option ${sel(d.status,'Survey')}>Survey</option><option ${sel(d.status,'Booking')}>Booking</option><option ${sel(d.status,'Deal')}>Deal</option></select></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Jatuh Tempo DP</label><input class="form-input" type="date" name="dp_due_date" value="${d.dp_due_date||''}" /></div><div class="form-group"><label class="form-label">Nominal DP (Rp)</label><input class="form-input" type="number" name="dp_amount" value="${d.dp_amount??0}" min="0" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Jatuh Tempo Pelunasan</label><input class="form-input" type="date" name="final_due_date" value="${d.final_due_date||''}" /></div><div class="form-group"><label class="form-label">Nominal Pelunasan (Rp)</label><input class="form-input" type="number" name="final_amount" value="${d.final_amount??0}" min="0" /></div></div>${notesField}`],
+        guest: ['Daftar Tamu', `<div class="form-group"><label class="form-label">Nama Tamu</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Pihak</label><select class="form-select" name="side"><option ${sel(d.side,'Berdua')}>Berdua</option><option ${sel(d.side,'CPP')}>CPP</option><option ${sel(d.side,'CPW')}>CPW</option><option ${sel(d.side,'VIP')}>VIP</option></select></div><div class="form-group"><label class="form-label">Jenis Undangan</label><select class="form-select" name="invitation_type"><option ${sel(d.invitation_type,'Website')}>Website</option><option ${sel(d.invitation_type,'Cetak')}>Cetak</option></select></div></div><div class="form-group"><label class="form-label">Estimasi Orang Hadir</label><input class="form-input" type="number" name="pax_estimate" value="${d.pax_estimate??2}" min="1" required /></div>${notesField}`],
+        dresscode: ['Dresscode / Seragam', `<div class="form-group"><label class="form-label">Kelompok</label><input class="form-input" name="group_name" value="${esc(d.group_name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Warna / Tema</label><input class="form-input" name="color_theme" value="${esc(d.color_theme||'')}" /></div><div class="form-group"><label class="form-label">Jumlah Kain/Baju</label><input class="form-input" type="number" name="fabric_qty" value="${d.fabric_qty??0}" min="0" /></div></div><div class="form-group"><label class="form-label">Catatan Ukuran</label><input class="form-input" name="size_notes" value="${esc(d.size_notes||'')}" /></div>${notesField}`],
+        rundown: ['Panitia & Rundown', `<div class="form-group"><label class="form-label">Nama Kegiatan</label><input class="form-input" name="activity" value="${esc(d.activity||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Sesi</label><select class="form-select" name="session_name"><option ${sel(d.session_name,'Akad')}>Akad</option><option ${sel(d.session_name,'Resepsi')}>Resepsi</option><option ${sel(d.session_name,'Persiapan')}>Persiapan</option></select></div><div class="form-group"><label class="form-label">PIC / Panitia</label><input class="form-input" name="pic_name" value="${esc(d.pic_name||'')}" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Jam Mulai</label><input class="form-input" type="time" name="start_time" value="${(d.start_time||'').slice(0,5)}" required /></div><div class="form-group"><label class="form-label">Jam Selesai</label><input class="form-input" type="time" name="end_time" value="${(d.end_time||'').slice(0,5)}" required /></div></div><div class="form-group"><label class="form-label">Lokasi</label><input class="form-input" name="location" value="${esc(d.location||'')}" /></div>${notesField}`]
       };
 
       document.getElementById('modalTitle').textContent = (editId ? 'Edit ' : 'Tambah ') + forms[type][0];
@@ -1125,11 +1405,18 @@
       const v = Object.fromEntries(new FormData(e.target).entries());
       const wsId = state.workspace.id;
       const btn = document.getElementById('modalSubmitBtn'); btn.disabled = true;
+      setLoading(true, state.editId ? 'Menyimpan perubahan...' : 'Menambahkan data...');
 
       try {
         let table = '', payload = {}, log = '';
         if (state.modalType === 'rab') { table='rab_categories'; payload={ name:v.name, estimated_budget:Number(v.estimated_budget), notes:v.notes||'' }; log=`${state.editId?'Mengubah':'Menambah'} pos RAB: ${v.name}`; }
         else if (state.modalType === 'tx') { table='transactions'; payload={ category_id:v.category_id||null, title:v.title, amount:Number(v.amount), payment_type:v.payment_type, funding_source:v.funding_source, paid_at:v.paid_at, notes:v.notes||'' }; if(!state.editId) payload.created_by=state.user.id; log=`${state.editId?'Mengubah':'Mencatat'} bayar: ${v.title} (${formatRp(v.amount)})`; }
+        else if (state.modalType === 'savings') {
+          table='wedding_savings';
+          payload={ entry_type:v.entry_type, amount:Number(v.amount), source_name:v.source_name, account_place:v.account_place||'', entry_date:v.entry_date, notes:v.notes||'' };
+          if(!state.editId) payload.created_by=state.user.id;
+          log=`${state.editId?'Mengubah':'Mencatat'} ${v.entry_type.toLowerCase()} tabungan: ${v.source_name} (${formatRp(v.amount)})`;
+        }
         else if (state.modalType === 'checklist' || state.modalType === 'kua') {
           table='checklists';
           const autoPhase = v.due_date ? calcPhaseFromDate(v.due_date, state.workspace?.wedding_date) : v.phase;
@@ -1140,12 +1427,7 @@
         else if (state.modalType === 'seserahan') { table='seserahan'; payload={ item_name:v.item_name, item_type:v.item_type, brand_store:v.brand_store, estimated_price:Number(v.estimated_price), actual_price:Number(v.actual_price), notes:v.notes||'' }; if(!state.editId) payload.status='Belum Beli'; log=`${state.editId?'Mengubah':'Menambah'} seserahan: ${v.item_name}`; }
         else if (state.modalType === 'vendor') {
           table='vendors';
-          payload={
-            name:v.name, category_name:v.category_name, package_price:Number(v.package_price), wa_number:v.wa_number, status:v.status,
-            dp_due_date:v.dp_due_date||null, dp_amount:Number(v.dp_amount||0),
-            final_due_date:v.final_due_date||null, final_amount:Number(v.final_amount||0),
-            notes:v.notes||''
-          };
+          payload={ name:v.name, category_name:v.category_name, package_price:Number(v.package_price), wa_number:v.wa_number, status:v.status, dp_due_date:v.dp_due_date||null, dp_amount:Number(v.dp_amount||0), final_due_date:v.final_due_date||null, final_amount:Number(v.final_amount||0), notes:v.notes||'' };
           log=`${state.editId?'Mengubah':'Menambah'} vendor: ${v.name}`;
         }
         else if (state.modalType === 'guest') { table='guests'; payload={ name:v.name, side:v.side, invitation_type:v.invitation_type, pax_estimate:Number(v.pax_estimate), notes:v.notes||'' }; log=`${state.editId?'Mengubah':'Menambah'} tamu: ${v.name}`; }
@@ -1160,14 +1442,15 @@
         logActivity(log);
         closeModal();
         await refreshAllData();
-      } catch (err) { alert(err.message || 'Gagal menyimpan data.'); }
-      finally { btn.disabled = false; }
+        showToast(state.editId ? 'Perubahan berhasil disimpan!' : 'Data berhasil ditambahkan!');
+      } catch (err) { showToast(err.message || 'Gagal menyimpan data.', 'error'); }
+      finally { btn.disabled = false; setLoading(false); }
     }
 
     function subscribeRealtime() {
       if (state.realtimeChannel) supabaseClient.removeChannel(state.realtimeChannel);
       const wsId = state.workspace.id;
-      const tables = ['rab_categories','transactions','checklists','seserahan','vendors','guests','dresscodes','rundown','workspace_members','activity_logs'];
+      const tables = ['rab_categories','transactions','wedding_savings','checklists','seserahan','vendors','guests','dresscodes','rundown','workspace_members','activity_logs'];
       let ch = supabaseClient.channel(`ws-${wsId}`);
       tables.forEach(t => { ch = ch.on('postgres_changes', { event:'*', schema:'public', table:t, filter:`workspace_id=eq.${wsId}` }, refreshAllData); });
       state.realtimeChannel = ch.subscribe();
