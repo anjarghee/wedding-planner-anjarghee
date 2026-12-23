@@ -62,6 +62,48 @@
       color: var(--emerald);
       margin-top: 2px;
     }
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-soft, #f8f6f1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .member-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .member-row-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .member-row-email {
+      font-size: 12px;
+      color: var(--ink-muted);
+      word-break: break-all;
+    }
+    .warn-box {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin: 12px 0 16px;
+    }
   </style>
 </head>
 <body>
@@ -206,6 +248,35 @@
         <button class="modal-close" onclick="closeDetail()">&times;</button>
       </div>
       <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PINDAHKAN / GABUNGKAN WORKSPACE -->
+  <div id="moveWsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeMoveWsModal()">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head">
+        <div class="card-title">Pindahkan Akun ke Ruang Lain</div>
+        <button class="modal-close" onclick="closeMoveWsModal()">&times;</button>
+      </div>
+      <div id="moveWsAlert"></div>
+      <p id="moveWsUserInfo" style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);line-height:1.5;"></p>
+
+      <input type="hidden" id="moveWsMemberId" />
+      <input type="hidden" id="moveWsUserId" />
+
+      <div class="form-group">
+        <label class="form-label">Pilih Workspace Tujuan</label>
+        <select id="moveWsTargetSelect" class="form-input"></select>
+      </div>
+
+      <div class="warn-box">
+        <strong>Perhatian:</strong> Akun ini akan langsung berpindah ke workspace tujuan dan tersinkron <em>real-time</em>. Ruang lama tidak otomatis terhapus, tetapi tidak akan lagi tampil pada akun tersebut.
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeMoveWsModal()">Batal</button>
+        <button type="button" id="btnConfirmMoveWs" class="btn btn-primary btn-sm" onclick="confirmMoveWorkspace()">Pindahkan Sekarang</button>
+      </div>
     </div>
   </div>
 
@@ -386,9 +457,21 @@
         </div>
         <div style="margin-top:14px;">
           <div class="form-label">Anggota Terhubung (${mems.length})</div>
-          <div class="member-list">
-            ${mems.length ? mems.map(m => `<div class="member-pill">${esc(m.display_name)} <span class="member-role">${esc(m.role)}</span> <span style="font-weight:400;color:var(--ink-muted);">${esc(m.email)}</span></div>`).join('') : '<span class="list-meta">Belum ada anggota</span>'}
-          </div>
+          ${mems.length ? mems.map(m => `
+            <div class="member-row">
+              <div class="member-row-info">
+                <div class="member-row-name">
+                  ${esc(m.display_name || 'Tanpa Nama')}
+                  <span class="member-role">${esc(m.role || 'Member')}</span>
+                </div>
+                <div class="member-row-email">${esc(m.email || '-')}</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm"
+                onclick="openMoveWsModal('${esc(m.id || '')}', '${esc(m.user_id || '')}', '${esc(m.display_name || m.email || 'User')}', '${esc(m.email || '')}', '${esc(ws.id)}')">
+                Pindah Ruang
+              </button>
+            </div>
+          `).join('') : '<span class="list-meta">Belum ada anggota</span>'}
         </div>
         <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;">
           <button class="btn btn-outline btn-sm" onclick="closeDetail()">Tutup</button>
@@ -400,6 +483,73 @@
 
     function closeDetail() {
       document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function openMoveWsModal(memberId, userId, name, email, currentWsId) {
+      document.getElementById('moveWsMemberId').value = memberId;
+      document.getElementById('moveWsUserId').value = userId;
+      document.getElementById('moveWsAlert').innerHTML = '';
+
+      const currentWs = adminState.workspaces.find(w => w.id === currentWsId);
+      const currentLabel = currentWs
+        ? `${esc(currentWs.couple_name)} (${esc(currentWs.invite_code)})`
+        : 'workspace saat ini';
+
+      document.getElementById('moveWsUserInfo').innerHTML =
+        `Memindahkan akun <strong>${esc(name)}</strong> (${esc(email || '-')}) dari <strong>${currentLabel}</strong> ke workspace lain.`;
+
+      const options = adminState.workspaces
+        .filter(w => w.id !== currentWsId)
+        .map(w => `<option value="${esc(w.id)}">${esc(w.couple_name)} (${esc(w.invite_code)})</option>`);
+
+      const select = document.getElementById('moveWsTargetSelect');
+      select.innerHTML = options.length
+        ? `<option value="">-- Pilih Workspace Tujuan --</option>${options.join('')}`
+        : '<option value="">Tidak ada workspace lain tersedia</option>';
+
+      document.getElementById('detailModal').classList.add('hidden');
+      document.getElementById('moveWsModal').classList.remove('hidden');
+    }
+
+    function closeMoveWsModal() {
+      document.getElementById('moveWsModal').classList.add('hidden');
+    }
+
+    async function confirmMoveWorkspace() {
+      const memberId = document.getElementById('moveWsMemberId').value;
+      const userId = document.getElementById('moveWsUserId').value;
+      const targetWsId = document.getElementById('moveWsTargetSelect').value;
+      const alertBox = document.getElementById('moveWsAlert');
+
+      if (!targetWsId) {
+        alertBox.innerHTML = '<div class="alert alert-error" style="margin-bottom:10px;">Silakan pilih workspace tujuan terlebih dahulu.</div>';
+        return;
+      }
+
+      const btn = document.getElementById('btnConfirmMoveWs');
+      btn.disabled = true;
+      btn.textContent = 'Memindahkan...';
+      alertBox.innerHTML = '';
+
+      try {
+        let query = supabaseClient
+          .from('workspace_members')
+          .update({ workspace_id: targetWsId });
+
+        query = memberId ? query.eq('id', memberId) : query.eq('user_id', userId);
+
+        const { error } = await query;
+        if (error) throw error;
+
+        closeMoveWsModal();
+        alert('Akun berhasil dipindahkan! Minta pengguna melakukan refresh pada aplikasinya.');
+        await loadAdminData();
+      } catch (err) {
+        alertBox.innerHTML = `<div class="alert alert-error" style="margin-bottom:10px;">Gagal memindahkan akun: ${esc(err.message || err)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Pindahkan Sekarang';
+      }
     }
 
     async function deleteWorkspace(wsId, name) {

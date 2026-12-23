@@ -380,6 +380,19 @@
               <button class="btn btn-primary btn-sm" onclick="openModal('guest')">+ Tamu</button>
             </div>
           </div>
+
+          <!-- PANDUAN FORMAT & DOWNLOAD TEMPLATE EXCEL -->
+          <div style="background:#f8f6f1; border:1px dashed #c8b89a; border-radius:10px; padding:12px 14px; margin:12px 0; font-size:13px; color:#4b5563; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <strong style="color:#16382c;">Format Impor Excel (.xlsx / .xls / .csv):</strong><br>
+              Gunakan 4 header di <b>baris pertama</b> (sheet 1, tanpa <i>merge cell</i>):
+              <b>Nama</b>, <b>Pihak</b> (CPP/CPW/Bersama), <b>Undangan</b> (Fisik/Digital), dan <b>Pax</b> (angka saja).
+            </div>
+            <button type="button" onclick="downloadTemplateTamu()" style="background:#ffffff; border:1px solid #16382c; color:#16382c; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">
+              &#11015; Download Template Excel
+            </button>
+          </div>
+
           <div class="table-wrap" id="guestList"></div>
         </div>
       </section>
@@ -435,6 +448,24 @@
                 <div class="form-group"><label class="form-label">Target Total Budget (Rp)</label><input class="form-input" type="number" id="profTargetBudget" min="0" required /></div>
               </div>
               <button id="profSaveBtn" type="submit" class="btn btn-primary">Simpan Perubahan Profil</button>
+            </form>
+          </div>
+
+          <!-- GABUNG KE RUANG PASANGAN (MANDIRI) -->
+          <div class="card" style="border:1px dashed var(--gold);">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <div class="card-title">Gabung ke Ruang Pasangan</div>
+                <div class="list-meta">Terlanjur membuat ruang sendiri padahal pasanganmu sudah punya Kode Pasangan? Masukkan kodenya di sini agar akunmu pindah &amp; tersinkron real-time.</div>
+              </div>
+            </div>
+            <div id="switchWsAlert"></div>
+            <form onsubmit="handleSwitchWorkspace(event)" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px;">
+              <div class="form-group" style="flex:1;min-width:200px;margin-bottom:0;">
+                <label class="form-label">Kode Pasangan Tujuan</label>
+                <input class="form-input" type="text" id="switchInviteCode" placeholder="Contoh: PUTRA-PUTRI-731" style="text-transform:uppercase;letter-spacing:0.06em;" required />
+              </div>
+              <button id="switchWsBtn" type="submit" class="btn btn-gold btn-sm" style="height:40px;padding:0 16px;">Gabung Sekarang</button>
             </form>
           </div>
 
@@ -542,14 +573,14 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI HAPUS (PENGGANTI confirm()) -->
+  <!-- MODAL KONFIRMASI CUSTOM (PENGGANTI confirm()) -->
   <div id="confirmBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeConfirm(false)">
     <div class="modal-card" style="max-width:380px;text-align:center;">
-      <div class="card-title" style="margin-bottom:8px;">Konfirmasi Hapus</div>
+      <div class="card-title" id="confirmTitle" style="margin-bottom:8px;">Konfirmasi Hapus</div>
       <p id="confirmMessage" style="font-size:13px;color:var(--ink-muted);line-height:1.5;">Yakin ingin menghapus data ini?</p>
       <div class="confirm-actions">
         <button class="btn btn-outline" onclick="closeConfirm(false)">Batal</button>
-        <button class="btn btn-danger" onclick="closeConfirm(true)">Ya, Hapus</button>
+        <button class="btn btn-danger" id="confirmOkBtn" onclick="closeConfirm(true)">Ya, Hapus</button>
       </div>
     </div>
   </div>
@@ -618,10 +649,12 @@
       document.getElementById('loadingText').textContent = text;
       document.getElementById('loadingOverlay').classList.toggle('hidden', !isLoading);
     }
-    function askConfirm(message) {
+    function askConfirm(message, title = 'Konfirmasi Hapus', okLabel = 'Ya, Hapus') {
       return new Promise(resolve => {
         state.confirmResolver = resolve;
+        document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmOkBtn').textContent = okLabel;
         document.getElementById('confirmBackdrop').classList.remove('hidden');
       });
     }
@@ -732,6 +765,26 @@
         e.target.value = '';
         setLoading(false);
       }
+    }
+
+    function downloadTemplateTamu() {
+      const sampleData = [
+        { Nama: "Budi Santoso", Pihak: "CPP", Undangan: "Fisik", Pax: 2 },
+        { Nama: "Sari & Keluarga", Pihak: "CPW", Undangan: "Digital", Pax: 3 },
+        { Nama: "Andi Wijaya", Pihak: "Bersama", Undangan: "Fisik", Pax: 1 }
+      ];
+
+      const ws = XLSX.utils.json_to_sheet(sampleData);
+      ws["!cols"] = [
+        { wch: 25 },
+        { wch: 14 },
+        { wch: 14 },
+        { wch: 10 }
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Daftar Tamu");
+      XLSX.writeFile(wb, "Template_Daftar_Tamu_Wedding.xlsx");
     }
 
     function startLiveCountdown(dateStr) {
@@ -947,6 +1000,49 @@
         showToast('Berhasil bergabung ke pasangan!');
       } catch (err) { showAlert('onboardAlert', err.message || 'Kode tidak valid.'); }
       finally { btn.disabled = false; setLoading(false); }
+    }
+
+    // FITUR MANDIRI: GABUNG / PINDAH KE RUANG PASANGAN DARI PROFIL
+    async function handleSwitchWorkspace(e) {
+      e.preventDefault();
+      const code = document.getElementById('switchInviteCode').value.trim().toUpperCase();
+      if (!code) return;
+      if (state.workspace?.invite_code && code === state.workspace.invite_code.toUpperCase()) {
+        showAlert('switchWsAlert', 'Kamu sudah berada di workspace dengan kode tersebut.', 'error');
+        return;
+      }
+
+      const ok = await askConfirm(
+        `Akunmu akan dipindahkan ke ruang dengan kode "${code}". Data di ruang lama tidak akan tampil lagi di akunmu. Lanjutkan?`,
+        'Gabung ke Ruang Pasangan',
+        'Ya, Gabung'
+      );
+      if (!ok) return;
+
+      const btn = document.getElementById('switchWsBtn'); btn.disabled = true;
+      setLoading(true, 'Memindahkan ke ruang pasangan...');
+      try {
+        const { error } = await supabaseClient.rpc('join_workspace_by_code', {
+          p_code: code,
+          p_display_name: state.member?.display_name || 'Pasangan',
+          p_role: state.member?.role || 'CPW'
+        });
+        if (error) throw error;
+
+        if (state.member?.id) {
+          await supabaseClient.from('workspace_members').delete().eq('id', state.member.id);
+        }
+        document.getElementById('switchInviteCode').value = '';
+        await loadUserWorkspace();
+        await logActivity('Bergabung ke ruang pasangan.');
+        showAlert('switchWsAlert', 'Berhasil bergabung! Akunmu sekarang tersinkron real-time dengan pasangan.', 'success');
+        showToast('Berhasil bergabung ke ruang pasangan!');
+      } catch (err) {
+        showAlert('switchWsAlert', err.message || 'Kode pasangan tidak valid atau gagal berpindah ruang.');
+      } finally {
+        btn.disabled = false;
+        setLoading(false);
+      }
     }
 
     async function handleUpdateProfile(e) {
