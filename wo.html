@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Vendor / WO — Anjarghee Invitation</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .wo-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .wo-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .wo-profile-subtabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .wo-tab-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border, #e5dfd3);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .topbar {
+      position: relative;
+    }
+    @media (max-width: 768px) {
+      .wo-brand-row {
+        padding-right: 46px;
+      }
+      .icon-profile-btn {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 10;
+        width: 34px;
+        height: 34px;
+      }
+      .wo-tab-divider {
+        display: none;
+      }
+    }
+    .wo-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .wo-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .icon-profile-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border, #e5dfd3);
+      background: #fff;
+      color: var(--emerald, #16382c);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .icon-profile-btn:hover {
+      background: #f5f2eb;
+      border-color: var(--emerald, #16382c);
+    }
+    .icon-profile-btn.active {
+      background: var(--emerald, #16382c);
+      color: #fff;
+      border-color: var(--emerald, #16382c);
+    }
+    .ws-search {
+      width: 100%;
+      max-width: 240px;
+    }
+    .ws-filter-select {
+      width: auto;
+      min-width: 135px;
+    }
+    .header-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .code-chip {
+      font-family: monospace;
+      font-size: 10.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Filter chips cepat */
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .f-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .f-chip:hover {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .f-chip.active {
+      background: var(--emerald, #16382c);
+      color: #fff;
+      border-color: var(--emerald, #16382c);
+    }
+
+    /* Konsistensi baris daftar klien (menyerupai admin.html) */
+    #clientList .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    #clientList .list-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    #clientList .list-main {
+      flex: 1;
+      min-width: 0;
+    }
+    #clientList .list-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--emerald);
+      font-size: 14.5px;
+    }
+    #clientList .list-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 768px) {
+      #clientList .list-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #clientList .list-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .ws-search,
+      .ws-filter-select {
+        max-width: 100%;
+        flex: 1;
+      }
+      .header-tools {
+        width: 100%;
+      }
+    }
+
+    /* Grid Dashboard WO */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Grid 2 kolom untuk Hitungan Mundur di desktop */
+    .countdown-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 820px) {
+      .countdown-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fdfcfa;
+      transition: border-color 0.2s ease;
+    }
+    .cd-item.cd-urgent {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .cd-item.cd-soon {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .cd-item.cd-past {
+      background: #f3f4f6;
+      border-color: #e5e7eb;
+      opacity: 0.85;
+    }
+    .cd-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .cd-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cd-item-date {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+    .cd-mini-prog {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+    }
+    .cd-mini-track {
+      flex: 1;
+      max-width: 140px;
+      height: 5px;
+      background: #e7e1d5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cd-mini-fill {
+      height: 100%;
+      background: var(--emerald, #16382c);
+      border-radius: 999px;
+    }
+    .cd-mini-text {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .cd-item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .cd-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .cd-item-right {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px dashed rgba(0, 0, 0, 0.08);
+        padding-top: 8px;
+      }
+    }
+
+    .cd-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cd-badge.normal {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .cd-badge.mid {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+    .cd-badge.soon {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+    .cd-badge.urgent {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .cd-badge.past {
+      background: #e5e7eb;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+    .cd-badge.unset {
+      background: #f3f4f6;
+      color: #6b7280;
+      border: 1px solid #e5e7eb;
+    }
+
+    .toggle-more-wrap {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* Progres Persiapan per Klien */
+    .prog-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .prog-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .prog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .prog-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+    .prog-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #efeae0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald, #16382c);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .due-card-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .due-card-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .log-time {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Profil WO, Password, Donasi & Info */
+    .profile-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pw-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-field-wrap .form-input {
+      padding-right: 70px;
+    }
+    .pw-toggle-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--emerald, #16382c);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .pw-toggle-btn:hover {
+      background: #f3f1eb;
+    }
+    .dana-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fdfcfa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .dana-num {
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--emerald, #16382c);
+      letter-spacing: 0.5px;
+    }
+    .announce-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .info-lbl {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .detail-box {
+      background: #fdfcfa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .detail-box .lbl {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .detail-box .val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+    .badge-privacy {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #e5e7eb;
+      white-space: nowrap;
+    }
+    .badge-privacy.open {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+    .toast-box {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9999;
+      background: var(--emerald, #16382c);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+    }
+    .toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast-box.error {
+      background: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR AKSES DITOLAK / BELUM LOGIN -->
+  <div id="deniedView" class="auth-wrapper hidden">
+    <div class="auth-card" style="text-align:center;">
+      <div class="brand-eyebrow">Akses Khusus Vendor</div>
+      <h1 class="brand-title serif" style="margin-bottom:8px;">Panel WO Only</h1>
+      <p id="deniedMsg" class="brand-subtitle" style="margin-bottom:20px;">
+        Halaman ini hanya dapat diakses oleh akun Wedding Organizer (WO) aktif yang terdaftar.
+      </p>
+      <a href="index.html" class="btn btn-primary">Kembali ke Aplikasi</a>
+    </div>
+  </div>
+
+  <!-- DASHBOARD WO -->
+  <div id="woView" class="wo-wrap hidden">
+    <header class="topbar">
+      <div class="wo-brand-row">
+        <img id="woLogoPreview" class="wo-logo hidden" alt="Logo WO" />
+        <div>
+          <div class="brand-eyebrow" style="text-align:left;margin-bottom:2px;">Dashboard Wedding Organizer</div>
+          <div class="topbar-title serif" id="woBusinessTitle">Partner WO</div>
+          <div class="topbar-meta" id="woMeta">Memuat...</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-live"><span class="dot-live"></span> Online</span>
+        <a id="adminLinkBtn" href="admin.html" class="btn btn-outline btn-sm hidden">Panel Admin</a>
+        <a href="index.html" class="btn btn-outline btn-sm">Ke Aplikasi</a>
+        <button type="button" id="headerProfileBtn" class="icon-profile-btn" title="Profil" aria-label="Profil" onclick="switchWoTab('profile')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- STATISTIK (KPI) -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Klien Aktif</div>
+        <div class="stat-value" id="statClientCount">0</div>
+        <div class="stat-sub">Workspace dikelola</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kuota Klien</div>
+        <div class="stat-value" id="statQuota">0 / 10</div>
+        <div class="stat-sub" id="statQuotaSub">Sisa slot tersedia</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Realisasi</div>
+        <div class="stat-value" id="statTotalSpent">Rp0</div>
+        <div class="stat-sub">Akumulasi semua klien</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Tamu</div>
+        <div class="stat-value" id="statTotalPax">0</div>
+        <div class="stat-sub" id="statTotalGuests">0 undangan</div>
+      </div>
+    </div>
+
+    <!-- SUBTAB WO (SEJAJAR 1 BARIS) -->
+    <div class="wo-tabs">
+      <button type="button" class="subtab-btn active" data-tab="dashboard" onclick="switchWoTab('dashboard', this)">Dashboard</button>
+      <button type="button" class="subtab-btn" data-tab="clients" onclick="switchWoTab('clients', this)">Daftar Klien</button>
+      <span id="woProfileSubtabs" class="wo-profile-subtabs hidden">
+        <span class="wo-tab-divider" aria-hidden="true"></span>
+        <button type="button" class="subtab-btn active" data-subtab="akun" onclick="switchWoProfileSubtab('akun', this)">Profil &amp; Akun</button>
+        <button type="button" class="subtab-btn" data-subtab="donasi" onclick="switchWoProfileSubtab('donasi', this)">Donasi &amp; Info</button>
+      </span>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard">
+      <!-- Hitungan Mundur Semua Klien -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+          <div>
+            <div class="card-title">Hitungan Mundur Acara Klien</div>
+            <div class="list-meta">Diurutkan dari jadwal paling dekat lengkap dengan progres persiapan.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openCreateModal()">+ Buat Klien Baru</button>
+        </div>
+
+        <div class="filter-chips" id="cdFilterChips">
+          <button type="button" class="f-chip active" data-filter="active" onclick="setCountdownFilter('active', this)">Aktif</button>
+          <button type="button" class="f-chip" data-filter="urgent" onclick="setCountdownFilter('urgent', this)">Mendesak (&le;14h)</button>
+          <button type="button" class="f-chip" data-filter="soon" onclick="setCountdownFilter('soon', this)">Dekat (&le;30h)</button>
+          <button type="button" class="f-chip" data-filter="upcoming" onclick="setCountdownFilter('upcoming', this)">Mendatang</button>
+          <button type="button" class="f-chip" data-filter="past" onclick="setCountdownFilter('past', this)">Selesai / Lewat</button>
+          <button type="button" class="f-chip" data-filter="all" onclick="setCountdownFilter('all', this)">Semua</button>
+        </div>
+
+        <div id="countdownAllList" class="countdown-list">
+          <div class="empty-state">Memuat jadwal acara klien...</div>
+        </div>
+        <div id="countdownMoreWrap" class="toggle-more-wrap hidden"></div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Progres Persiapan per Klien -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Progres Persiapan per Klien</div>
+          </div>
+          <div id="progressAllList">
+            <div class="empty-state">Belum ada data progres persiapan.</div>
+          </div>
+          <div id="progressMoreWrap" class="toggle-more-wrap hidden"></div>
+        </div>
+
+        <!-- Pengingat Jatuh Tempo Pembayaran Vendor -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Jatuh Tempo Pembayaran Vendor</div>
+          </div>
+          <div id="dueAllList">
+            <div class="empty-state">Tidak ada jatuh tempo pembayaran terdekat.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aktivitas Terbaru Lintas Klien -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Aktivitas Terbaru Lintas Klien</div>
+        </div>
+        <div id="activityAllList">
+          <div class="empty-state">Belum ada aktivitas terbaru.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAFTAR KLIEN -->
+    <section id="tab-clients" class="hidden">
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="card-title">Daftar Workspace Klien</div>
+            <div class="list-meta">Kelola, salin kode, atau masuk ke ruang kerja pasangan.</div>
+          </div>
+          <div class="header-tools">
+            <select id="wsStatusFilter" class="form-input ws-filter-select" onchange="renderClients()">
+              <option value="all">Semua Status</option>
+              <option value="active">Acara Aktif</option>
+              <option value="past">Sudah Lewat</option>
+              <option value="unset">Belum Diatur</option>
+            </select>
+            <input type="text" id="wsSearchInput" class="form-input ws-search" placeholder="Cari pasangan atau kode..." oninput="renderClients()" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="openCreateModal()">+ Buat Klien Baru</button>
+          </div>
+        </div>
+        <div id="clientList">
+          <div class="empty-state">Memuat daftar klien...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROFIL, AKUN & DONASI (SENADA DENGAN INDEX.HTML) -->
+    <section id="tab-profile" class="hidden">
+      <div id="wo-profile-akun" class="profile-stack">
+        <!-- 1. Profil Usaha WO -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Profil Usaha Wedding Organizer</div>
+              <div class="list-meta">Informasi ini ditampilkan pada header dashboard dan referensi admin.</div>
+            </div>
+          </div>
+          <div id="profileAlert"></div>
+          <form id="profileForm" onsubmit="saveWoProfile(event)">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Nama Brand / Bisnis WO</label>
+                <input class="form-input" type="text" id="profBusinessName" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nomor WhatsApp</label>
+                <input class="form-input" type="text" id="profWhatsapp" placeholder="0812xxxxxxxx" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">URL Logo (opsional)</label>
+              <input class="form-input" type="url" id="profLogoUrl" placeholder="https://contoh.com/logo-wo.png" />
+            </div>
+            <button id="saveProfileBtn" type="submit" class="btn btn-primary">Simpan Perubahan Profil</button>
+          </form>
+        </div>
+
+        <!-- 2. Ganti Password Akun -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Ganti Password Akun</div>
+              <div class="list-meta">Email login: <strong id="accountEmailLabel">-</strong></div>
+            </div>
+          </div>
+          <div id="passwordAlert"></div>
+          <form id="passwordForm" onsubmit="handleChangePassword(event)">
+            <div class="form-group">
+              <label class="form-label">Password Baru</label>
+              <div class="pw-field-wrap">
+                <input class="form-input" type="password" id="newPassword" minlength="6" placeholder="Minimal 6 karakter" required />
+                <button type="button" class="pw-toggle-btn" onclick="togglePwVisibility('newPassword', this)">Lihat</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Konfirmasi Password Baru</label>
+              <div class="pw-field-wrap">
+                <input class="form-input" type="password" id="confirmPassword" minlength="6" placeholder="Ulangi password baru" required />
+                <button type="button" class="pw-toggle-btn" onclick="togglePwVisibility('confirmPassword', this)">Lihat</button>
+              </div>
+            </div>
+            <button id="changePwBtn" type="submit" class="btn btn-gold">Perbarui Password</button>
+          </form>
+        </div>
+
+        <!-- 3. Keluar Akun (Senada dengan index.html) -->
+        <div class="card">
+          <div class="card-header" style="margin-bottom:8px;">
+            <div>
+              <div class="card-title">Keluar Akun</div>
+              <div class="list-meta">Keluar dari sesi Panel Vendor / WO pada perangkat ini.</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-danger" onclick="handleLogout()">Keluar</button>
+        </div>
+      </div>
+
+      <div id="wo-profile-donasi" class="profile-stack hidden">
+        <!-- 1. Dukungan & Donasi Sukarela -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Dukungan &amp; Donasi Sukarela</div>
+              <div class="list-meta">Bantu pengembangan fitur aplikasi tetap optimal.</div>
+            </div>
+          </div>
+          <p id="infoDonationMsg" style="font-size:13px;color:var(--ink);line-height:1.55;margin:0;">
+            Terima kasih telah menggunakan portal mitra. Dukungan Anda sangat berarti untuk pengembangan berkelanjutan.
+          </p>
+          <div class="dana-box">
+            <div>
+              <div style="font-size:11px;font-weight:600;color:var(--ink-muted);">DANA &middot; <span id="infoDanaName">Anjarghee Invitation</span></div>
+              <div class="dana-num" id="infoDanaNumber">082314645425</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyDanaNumber()">Salin Nomor</button>
+          </div>
+        </div>
+
+        <!-- 2. Informasi Aplikasi & Bantuan -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Informasi Aplikasi &amp; Bantuan</div>
+              <div class="list-meta">Detail layanan dan kontak pengelola.</div>
+            </div>
+          </div>
+          <div id="infoAnnouncementBox" class="announce-box hidden"></div>
+          <div>
+            <div class="info-row">
+              <span class="info-lbl">Nama Brand</span>
+              <strong id="infoBrandName">Anjarghee Invitation</strong>
+            </div>
+            <div class="info-row">
+              <span class="info-lbl">Kuota Akun WO</span>
+              <strong id="infoQuotaText">0 / 10 klien</strong>
+            </div>
+            <div class="info-row">
+              <span class="info-lbl">Bantuan Admin (WA)</span>
+              <a id="infoAdminWa" href="https://wa.me/6282314645425" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="text-decoration:none;">Hubungi Admin</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      Dikembangkan dengan <span style="color:#c0392b;">&#9829;</span> oleh <a id="footerBrandLink" href="https://anjarghee.invit.id/" target="_blank" rel="noopener">Anjarghee Invitation</a>
+    </footer>
+  </div>
+
+  <!-- MODAL BUAT KLIEN BARU -->
+  <div id="createWsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCreateModal()">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head">
+        <div class="card-title">Buat Workspace Klien Baru</div>
+        <button class="modal-close" onclick="closeCreateModal()">&times;</button>
+      </div>
+      <div id="createWsAlert"></div>
+      <form id="createWsForm" onsubmit="handleCreateClient(event)">
+        <div class="form-group">
+          <label class="form-label">Nama Pasangan</label>
+          <input class="form-input" type="text" id="newCoupleName" placeholder="Contoh: Budi &amp; Sari" required oninput="suggestInviteCode()" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Tanggal Acara</label>
+            <input class="form-input" type="date" id="newWeddingDate" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Budget (Rp)</label>
+            <input class="form-input" type="number" id="newTargetBudget" min="0" step="100000" value="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kode Pasangan (Invite Code)</label>
+          <input class="form-input" type="text" id="newInviteCode" style="text-transform:uppercase;font-family:monospace;" placeholder="BUDI-SARI-123" required />
+          <div style="font-size:11px;color:var(--ink-muted);margin-top:4px;">Bagikan kode ini ke calon pengantin agar mereka bisa bergabung ke ruang ini.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin:10px 0 16px;font-size:13px;color:var(--ink);">
+          <input type="checkbox" id="newHideSavings" checked style="width:16px;height:16px;accent-color:var(--emerald);" />
+          <label for="newHideSavings" style="cursor:pointer;">Sembunyikan catatan Tabungan dari WO (privasi klien)</label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeCreateModal()">Batal</button>
+          <button id="createWsBtn" type="submit" class="btn btn-primary btn-sm">Buat Workspace</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL KLIEN -->
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDetail()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="card-title" id="detailTitle">Detail Klien</div>
+        <button class="modal-close" onclick="closeDetail()">&times;</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script src="config.js"></script>
+  <script>
+    const woState = {
+      user: null,
+      profile: null,
+      settings: null,
+      isSuperadmin: false,
+      workspaces: [],
+      members: [],
+      tx: [],
+      rab: [],
+      checklists: [],
+      guests: [],
+      vendors: [],
+      logs: [],
+      cdFilter: 'active',
+      cdShowAll: false,
+      progShowAll: false
+    };
+
+    const DASHBOARD_LIMIT = 5;
+    const formatRp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.classList.toggle('error', isError);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function switchWoTab(tab, btn) {
+      document.querySelectorAll('.wo-tabs .subtab-btn[data-tab]').forEach(b => b.classList.remove('active'));
+      if (btn && btn.dataset && btn.dataset.tab) {
+        btn.classList.add('active');
+      } else {
+        const matchBtn = document.querySelector(`.wo-tabs .subtab-btn[data-tab="${tab}"]`);
+        if (matchBtn) matchBtn.classList.add('active');
+      }
+      const profIcon = document.getElementById('headerProfileBtn');
+      if (profIcon) profIcon.classList.toggle('active', tab === 'profile');
+
+      const profSubtabs = document.getElementById('woProfileSubtabs');
+      if (profSubtabs) profSubtabs.classList.toggle('hidden', tab !== 'profile');
+
+      document.getElementById('tab-dashboard').classList.toggle('hidden', tab !== 'dashboard');
+      document.getElementById('tab-clients').classList.toggle('hidden', tab !== 'clients');
+      document.getElementById('tab-profile').classList.toggle('hidden', tab !== 'profile');
+    }
+
+    function switchWoProfileSubtab(subtab, btn) {
+      document.querySelectorAll('#woProfileSubtabs .subtab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const matchBtn = document.querySelector(`#woProfileSubtabs .subtab-btn[data-subtab="${subtab}"]`);
+        if (matchBtn) matchBtn.classList.add('active');
+      }
+      document.getElementById('wo-profile-akun').classList.toggle('hidden', subtab !== 'akun');
+      document.getElementById('wo-profile-donasi').classList.toggle('hidden', subtab !== 'donasi');
+    }
+
+    function togglePwVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      btn.textContent = isPw ? 'Tutup' : 'Lihat';
+    }
+
+    function copyDanaNumber() {
+      const num = (document.getElementById('infoDanaNumber').textContent || '').trim();
+      if (!num) return;
+      navigator.clipboard.writeText(num)
+        .then(() => showToast(`Nomor DANA ${num} berhasil disalin!`))
+        .catch(() => showToast('Gagal menyalin nomor.', true));
+    }
+
+    function setCountdownFilter(filter, btn) {
+      woState.cdFilter = filter;
+      woState.cdShowAll = false;
+      document.querySelectorAll('#cdFilterChips .f-chip').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderCountdownSection();
+    }
+
+    function toggleCountdownShowAll() {
+      woState.cdShowAll = !woState.cdShowAll;
+      renderCountdownSection();
+    }
+
+    function toggleProgressShowAll() {
+      woState.progShowAll = !woState.progShowAll;
+      renderProgressSection();
+    }
+
+    function showDenied(msg) {
+      document.getElementById('deniedMsg').textContent = msg;
+      document.getElementById('deniedView').classList.remove('hidden');
+      document.getElementById('woView').classList.add('hidden');
+    }
+
+    async function initWo() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) {
+        showDenied('Silakan login terlebih dahulu melalui halaman utama aplikasi.');
+        return;
+      }
+
+      woState.user = session.user;
+
+      const [profRes, saRes, setRes] = await Promise.all([
+        supabaseClient.from('wo_profiles').select('*').eq('user_id', session.user.id).maybeSingle(),
+        supabaseClient.from('superadmins').select('user_id').eq('user_id', session.user.id).maybeSingle(),
+        supabaseClient.from('app_settings').select('*').eq('id', 1).maybeSingle()
+      ]);
+
+      woState.isSuperadmin = !!saRes.data;
+      woState.profile = profRes.data;
+      woState.settings = setRes.data || {};
+
+      if (!woState.profile && woState.isSuperadmin) {
+        woState.profile = {
+          user_id: session.user.id,
+          business_name: 'Mode Uji Coba Superadmin',
+          whatsapp: '',
+          logo_url: '',
+          max_workspaces: 99,
+          is_active: true
+        };
+      }
+
+      if (!woState.profile || (!woState.profile.is_active && !woState.isSuperadmin)) {
+        showDenied(`Akun (${session.user.email}) belum terdaftar sebagai Partner WO aktif. Silakan hubungi admin Anjarghee Invitation.`);
+        return;
+      }
+
+      const adminBtn = document.getElementById('adminLinkBtn');
+      if (adminBtn) {
+        adminBtn.classList.toggle('hidden', !woState.isSuperadmin);
+      }
+
+      document.getElementById('deniedView').classList.add('hidden');
+      document.getElementById('woView').classList.remove('hidden');
+
+      renderProfileHeader();
+      renderAppInfo();
+      await loadWoData();
+    }
+
+    function renderProfileHeader() {
+      const p = woState.profile;
+      document.getElementById('woBusinessTitle').textContent = p.business_name || 'Partner WO';
+      document.getElementById('woMeta').textContent = `${woState.user.email}${p.whatsapp ? ' · WA ' + p.whatsapp : ''}`;
+      document.getElementById('accountEmailLabel').textContent = woState.user.email || '-';
+
+      const logo = document.getElementById('woLogoPreview');
+      if (p.logo_url) {
+        logo.src = p.logo_url;
+        logo.classList.remove('hidden');
+      } else {
+        logo.classList.add('hidden');
+      }
+
+      document.getElementById('profBusinessName').value = p.business_name || '';
+      document.getElementById('profWhatsapp').value = p.whatsapp || '';
+      document.getElementById('profLogoUrl').value = p.logo_url || '';
+    }
+
+    function renderAppInfo() {
+      const s = woState.settings || {};
+      const brandName = s.brand_name || 'Anjarghee Invitation';
+      const brandUrl = s.brand_url || 'https://anjarghee.invit.id/';
+      const danaNumber = s.dana_number || '082314645425';
+      const danaName = s.dana_name || brandName;
+      const waClean = String(danaNumber).replace(/\D/g, '').replace(/^0/, '62');
+
+      document.getElementById('infoBrandName').textContent = brandName;
+      document.getElementById('infoDanaName').textContent = danaName;
+      document.getElementById('infoDanaNumber').textContent = danaNumber;
+
+      if (s.donation_message) {
+        document.getElementById('infoDonationMsg').textContent = s.donation_message;
+      }
+
+      const footerLink = document.getElementById('footerBrandLink');
+      footerLink.href = brandUrl;
+      footerLink.textContent = brandName;
+
+      const waLink = document.getElementById('infoAdminWa');
+      if (waClean) {
+        waLink.href = `https://wa.me/${waClean}?text=${encodeURIComponent('Halo admin, saya butuh bantuan terkait akun WO ' + (woState.profile?.business_name || ''))}`;
+      }
+
+      const annBox = document.getElementById('infoAnnouncementBox');
+      if (s.announcement_text && s.announcement_text.trim()) {
+        annBox.textContent = s.announcement_text.trim();
+        annBox.classList.remove('hidden');
+      } else {
+        annBox.classList.add('hidden');
+      }
+    }
+
+    async function loadWoData() {
+      const { data: wsData, error: wsErr } = await supabaseClient
+        .from('workspaces')
+        .select('*')
+        .eq('wo_owner_id', woState.user.id)
+        .order('created_at', { ascending: false });
+
+      if (wsErr) {
+        showToast('Gagal memuat workspace: ' + wsErr.message, true);
+        return;
+      }
+
+      woState.workspaces = wsData || [];
+      const wsIds = woState.workspaces.map(w => w.id);
+
+      if (wsIds.length) {
+        const [memRes, txRes, rabRes, clRes, gstRes, venRes, logRes] = await Promise.all([
+          supabaseClient.from('workspace_members').select('*').in('workspace_id', wsIds),
+          supabaseClient.from('transactions').select('workspace_id, amount').in('workspace_id', wsIds),
+          supabaseClient.from('rab_categories').select('workspace_id, estimated_budget').in('workspace_id', wsIds),
+          supabaseClient.from('checklists').select('workspace_id, status').in('workspace_id', wsIds),
+          supabaseClient.from('guests').select('workspace_id, pax_estimate').in('workspace_id', wsIds),
+          supabaseClient.from('vendors').select('workspace_id, name, dp_due_date, dp_paid, dp_amount, final_due_date, final_paid, final_amount').in('workspace_id', wsIds),
+          supabaseClient.from('activity_logs').select('workspace_id, actor_name, action_text, created_at').in('workspace_id', wsIds).order('created_at', { ascending: false }).limit(8)
+        ]);
+
+        woState.members = memRes.data || [];
+        woState.tx = txRes.data || [];
+        woState.rab = rabRes.data || [];
+        woState.checklists = clRes.data || [];
+        woState.guests = gstRes.data || [];
+        woState.vendors = venRes.data || [];
+        woState.logs = logRes.data || [];
+      } else {
+        woState.members = [];
+        woState.tx = [];
+        woState.rab = [];
+        woState.checklists = [];
+        woState.guests = [];
+        woState.vendors = [];
+        woState.logs = [];
+      }
+
+      const maxWs = Number(woState.profile.max_workspaces || 10);
+      const count = woState.workspaces.length;
+      const remaining = Math.max(0, maxWs - count);
+      const totalSpent = woState.tx.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalPax = woState.guests.reduce((s, g) => s + Number(g.pax_estimate || 0), 0);
+
+      document.getElementById('statClientCount').textContent = count;
+      document.getElementById('statQuota').textContent = `${count} / ${maxWs}`;
+      document.getElementById('statQuotaSub').textContent = remaining > 0 ? `Sisa ${remaining} slot` : 'Kuota penuh';
+      document.getElementById('infoQuotaText').textContent = `${count} / ${maxWs} klien`;
+      document.getElementById('statTotalSpent').textContent = formatRp(totalSpent);
+      document.getElementById('statTotalPax').textContent = totalPax;
+      document.getElementById('statTotalGuests').textContent = `${woState.guests.length} undangan`;
+
+      renderDashboard();
+      renderClients();
+    }
+
+    function getCountdownMeta(dateStr) {
+      if (!dateStr) {
+        return { days: 999999, status: 'unset', label: 'Belum diatur', badgeCls: 'unset', cardCls: '', sortKey: 999999 };
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      const diffDays = Math.round((target - today) / 86400000);
+
+      if (diffDays < 0) {
+        return { days: diffDays, status: 'past', label: `Lewat ${Math.abs(diffDays)} hari`, badgeCls: 'past', cardCls: 'cd-past', sortKey: 100000 + Math.abs(diffDays) };
+      }
+      if (diffDays === 0) {
+        return { days: 0, status: 'urgent', label: 'Hari-H!', badgeCls: 'urgent', cardCls: 'cd-urgent', sortKey: 0 };
+      }
+      if (diffDays <= 14) {
+        return { days: diffDays, status: 'urgent', label: `H-${diffDays} hari · Mendesak`, badgeCls: 'urgent', cardCls: 'cd-urgent', sortKey: diffDays };
+      }
+      if (diffDays <= 30) {
+        return { days: diffDays, status: 'soon', label: `H-${diffDays} hari · Dekat`, badgeCls: 'soon', cardCls: 'cd-soon', sortKey: diffDays };
+      }
+      if (diffDays <= 90) {
+        return { days: diffDays, status: 'upcoming', label: `H-${diffDays} hari`, badgeCls: 'mid', cardCls: '', sortKey: diffDays };
+      }
+      return { days: diffDays, status: 'upcoming', label: `H-${diffDays} hari`, badgeCls: 'normal', cardCls: '', sortKey: diffDays };
+    }
+
+    function getWorkspaceProgress(wsId) {
+      const cls = woState.checklists.filter(c => c.workspace_id === wsId);
+      const done = cls.filter(c => c.status === 'Selesai').length;
+      const pct = cls.length ? Math.round((done / cls.length) * 100) : 0;
+      return { total: cls.length, done, pct };
+    }
+
+    function formatLogDateTime(isoStr) {
+      const d = new Date(isoStr);
+      const tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+      const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':');
+      return `${tgl}, ${jam}`;
+    }
+
+    function renderCountdownSection() {
+      const cdEl = document.getElementById('countdownAllList');
+      const moreEl = document.getElementById('countdownMoreWrap');
+
+      if (!woState.workspaces.length) {
+        cdEl.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Belum ada workspace klien. Klik <strong>+ Buat Klien Baru</strong> untuk mulai memantau jadwal.</div>';
+        moreEl.classList.add('hidden');
+        return;
+      }
+
+      const enriched = woState.workspaces
+        .map(w => ({ ws: w, cd: getCountdownMeta(w.wedding_date), prog: getWorkspaceProgress(w.id) }))
+        .sort((a, b) => a.cd.sortKey - b.cd.sortKey);
+
+      const f = woState.cdFilter;
+      const filtered = enriched.filter(({ cd }) => {
+        if (f === 'all') return true;
+        if (f === 'active') return cd.status !== 'past';
+        if (f === 'urgent') return cd.status === 'urgent';
+        if (f === 'soon') return cd.status === 'urgent' || cd.status === 'soon';
+        if (f === 'upcoming') return cd.status === 'upcoming';
+        if (f === 'past') return cd.status === 'past';
+        return true;
+      });
+
+      if (!filtered.length) {
+        cdEl.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Tidak ada klien pada kategori filter ini.</div>';
+        moreEl.classList.add('hidden');
+        return;
+      }
+
+      const visible = woState.cdShowAll ? filtered : filtered.slice(0, DASHBOARD_LIMIT);
+
+      cdEl.innerHTML = visible.map(({ ws, cd, prog }) => {
+        const dateLabel = ws.wedding_date
+          ? new Date(ws.wedding_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
+          : 'Tanggal acara belum diisi';
+        return `
+          <div class="cd-item ${cd.cardCls}">
+            <div class="cd-item-info">
+              <div class="cd-item-title">
+                <span>${esc(ws.couple_name)}</span>
+                <span class="chip chip-gold code-chip">${esc(ws.invite_code)}</span>
+              </div>
+              <div class="cd-item-date">${dateLabel}</div>
+              <div class="cd-mini-prog">
+                <div class="cd-mini-track">
+                  <div class="cd-mini-fill" style="width:${prog.pct}%;"></div>
+                </div>
+                <span class="cd-mini-text">${prog.done}/${prog.total} tugas · ${prog.pct}%</span>
+              </div>
+            </div>
+            <div class="cd-item-right">
+              <span class="cd-badge ${cd.badgeCls}">${cd.label}</span>
+              <a class="btn btn-outline btn-sm" style="text-decoration:none;background:#fff;" href="index.html?ws_id=${ws.id}">Kelola</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (filtered.length > DASHBOARD_LIMIT) {
+        moreEl.classList.remove('hidden');
+        moreEl.innerHTML = `<button type="button" class="btn btn-outline btn-sm" onclick="toggleCountdownShowAll()">${woState.cdShowAll ? 'Tampilkan Ringkas' : `Lihat Semua (${filtered.length})`}</button>`;
+      } else {
+        moreEl.classList.add('hidden');
+      }
+    }
+
+    function renderProgressSection() {
+      const progEl = document.getElementById('progressAllList');
+      const moreEl = document.getElementById('progressMoreWrap');
+
+      if (!woState.workspaces.length) {
+        progEl.innerHTML = '<div class="empty-state">Belum ada data progres persiapan.</div>';
+        moreEl.classList.add('hidden');
+        return;
+      }
+
+      const sorted = woState.workspaces
+        .map(ws => ({ ws, cd: getCountdownMeta(ws.wedding_date), prog: getWorkspaceProgress(ws.id) }))
+        .sort((a, b) => a.cd.sortKey - b.cd.sortKey);
+
+      const visible = woState.progShowAll ? sorted : sorted.slice(0, DASHBOARD_LIMIT);
+
+      progEl.innerHTML = visible.map(({ ws, prog }) => `
+        <div class="prog-item">
+          <div class="prog-head">
+            <div class="prog-name">${esc(ws.couple_name)}</div>
+            <div class="prog-meta">
+              <span>${prog.done}/${prog.total} selesai · <strong>${prog.pct}%</strong></span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${prog.pct}%;"></div>
+          </div>
+        </div>
+      `).join('');
+
+      if (sorted.length > DASHBOARD_LIMIT) {
+        moreEl.classList.remove('hidden');
+        moreEl.innerHTML = `<button type="button" class="btn btn-outline btn-sm" onclick="toggleProgressShowAll()">${woState.progShowAll ? 'Tampilkan Ringkas' : `Lihat Semua (${sorted.length})`}</button>`;
+      } else {
+        moreEl.classList.add('hidden');
+      }
+    }
+
+    function renderDashboard() {
+      const wsMap = Object.fromEntries(woState.workspaces.map(w => [w.id, w.couple_name]));
+
+      renderCountdownSection();
+      renderProgressSection();
+
+      // 3. Jatuh Tempo Pembayaran Vendor Gabungan
+      const dueList = [];
+      const todayMs = new Date().setHours(0, 0, 0, 0);
+      woState.vendors.forEach(v => {
+        const couple = wsMap[v.workspace_id] || 'Klien';
+        if (v.dp_due_date && !v.dp_paid) {
+          dueList.push({ couple, vendor: v.name, label: 'DP', date: v.dp_due_date, amount: v.dp_amount });
+        }
+        if (v.final_due_date && !v.final_paid) {
+          dueList.push({ couple, vendor: v.name, label: 'Pelunasan', date: v.final_due_date, amount: v.final_amount });
+        }
+      });
+      dueList.sort((a, b) => a.date.localeCompare(b.date));
+
+      const dueEl = document.getElementById('dueAllList');
+      dueEl.innerHTML = dueList.length
+        ? dueList.slice(0, 6).map(d => {
+            const days = Math.ceil((new Date(d.date + 'T00:00:00') - todayMs) / 86400000);
+            const badge = days < 0
+              ? `<span class="cd-badge urgent">Terlambat ${Math.abs(days)} hr</span>`
+              : (days <= 7
+                ? `<span class="cd-badge soon">H-${days} hari</span>`
+                : `<span class="cd-badge normal">${d.date}</span>`);
+            return `
+              <div class="due-card-item">
+                <div>
+                  <strong>${esc(d.vendor)}</strong> &middot; ${d.label} ${d.amount ? `(${formatRp(d.amount)})` : ''}
+                  <div class="list-meta">${esc(d.couple)}</div>
+                </div>
+                <div>${badge}</div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="empty-state">Tidak ada jatuh tempo pembayaran vendor yang belum dibayar.</div>';
+
+      // 4. Aktivitas Terbaru Lintas Klien
+      const actEl = document.getElementById('activityAllList');
+      actEl.innerHTML = woState.logs.length
+        ? woState.logs.map(l => `
+            <div class="log-item">
+              <div>
+                <strong>${esc(wsMap[l.workspace_id] || 'Klien')}</strong> &middot;
+                <span><strong>${esc(l.actor_name)}:</strong> ${esc(l.action_text)}</span>
+              </div>
+              <div class="log-time">${formatLogDateTime(l.created_at)}</div>
+            </div>
+          `).join('')
+        : '<div class="empty-state">Belum ada aktivitas tercatat dari klien.</div>';
+    }
+
+    function renderClients() {
+      const q = (document.getElementById('wsSearchInput').value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('wsStatusFilter').value || 'all';
+
+      const filtered = woState.workspaces.filter(w => {
+        const matchQuery =
+          (w.couple_name || '').toLowerCase().includes(q) ||
+          (w.invite_code || '').toLowerCase().includes(q);
+        if (!matchQuery) return false;
+
+        if (statusFilter === 'all') return true;
+        const cd = getCountdownMeta(w.wedding_date);
+        if (statusFilter === 'active') return cd.status !== 'past' && cd.status !== 'unset';
+        if (statusFilter === 'past') return cd.status === 'past';
+        if (statusFilter === 'unset') return cd.status === 'unset';
+        return true;
+      });
+
+      if (!filtered.length) {
+        document.getElementById('clientList').innerHTML =
+          '<div class="empty-state">Tidak ada workspace klien yang cocok dengan pencarian/filter.</div>';
+        return;
+      }
+
+      document.getElementById('clientList').innerHTML = filtered.map(ws => {
+        const mems = woState.members.filter(m => m.workspace_id === ws.id);
+        const spent = woState.tx.filter(t => t.workspace_id === ws.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+        const wDate = ws.wedding_date
+          ? new Date(ws.wedding_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+          : '-';
+        const privBadge = ws.hide_savings_from_wo
+          ? '<span class="badge-privacy">Tabungan Privat</span>'
+          : '<span class="badge-privacy open">Tabungan Terbuka</span>';
+
+        return `
+          <div class="list-item">
+            <div class="list-main">
+              <div class="list-title">
+                <span>${esc(ws.couple_name)}</span>
+                <span class="chip chip-gold code-chip">${esc(ws.invite_code)}</span>
+                ${privBadge}
+              </div>
+              <div class="list-meta">
+                Acara: <strong>${wDate}</strong> &middot;
+                Anggota: <strong>${mems.length}</strong> &middot;
+                Target: ${formatRp(ws.target_budget)} &middot;
+                Realisasi: <strong>${formatRp(spent)}</strong>
+              </div>
+            </div>
+            <div class="list-actions">
+              <button class="btn btn-outline btn-sm" onclick="copyCode('${esc(ws.invite_code)}')">Salin Kode</button>
+              <button class="btn btn-primary btn-sm" onclick="openDetail('${ws.id}')">Detail</button>
+              <a class="btn btn-gold btn-sm" style="text-decoration:none;" href="index.html?ws_id=${ws.id}">Kelola Klien</a>
+              <button class="btn-danger-ghost" onclick="deleteClient('${ws.id}', '${esc(ws.couple_name)}')">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyCode(code) {
+      navigator.clipboard.writeText(code)
+        .then(() => showToast(`Kode ${code} berhasil disalin!`))
+        .catch(() => showToast('Gagal menyalin kode.', true));
+    }
+
+    function suggestInviteCode() {
+      const name = document.getElementById('newCoupleName').value.trim();
+      if (!name) {
+        document.getElementById('newInviteCode').value = '';
+        return;
+      }
+
+      const sides = name
+        .split(/\s+(?:dan|and)\s+|&|\/|\+|,/i)
+        .map(s => s.replace(/[^a-zA-Z0-9\s]/g, '').trim())
+        .filter(Boolean);
+
+      let parts = [];
+      if (sides.length >= 2) {
+        const first = sides[0].split(/\s+/)[0];
+        const second = sides[1].split(/\s+/)[0];
+        parts = [first, second].filter(Boolean).map(p => p.toUpperCase());
+      } else {
+        const first = sides[0]?.split(/\s+/)[0];
+        if (first) parts = [first.toUpperCase()];
+      }
+
+      if (!parts.length) return;
+      const rand = Math.floor(100 + Math.random() * 900);
+      document.getElementById('newInviteCode').value = `${parts.join('-')}-${rand}`;
+    }
+
+    function openCreateModal() {
+      const maxWs = Number(woState.profile.max_workspaces || 10);
+      if (woState.workspaces.length >= maxWs) {
+        showToast(`Kuota klien penuh (${woState.workspaces.length}/${maxWs}). Hubungi admin untuk menambah kuota.`, true);
+        return;
+      }
+      document.getElementById('createWsAlert').innerHTML = '';
+      document.getElementById('createWsForm').reset();
+      document.getElementById('newHideSavings').checked = true;
+      document.getElementById('createWsModal').classList.remove('hidden');
+    }
+
+    function closeCreateModal() {
+      document.getElementById('createWsModal').classList.add('hidden');
+    }
+
+    async function handleCreateClient(e) {
+      e.preventDefault();
+      const btn = document.getElementById('createWsBtn');
+      const alertBox = document.getElementById('createWsAlert');
+      alertBox.innerHTML = '';
+
+      const coupleName = document.getElementById('newCoupleName').value.trim();
+      const weddingDate = document.getElementById('newWeddingDate').value || null;
+      const targetBudget = Number(document.getElementById('newTargetBudget').value || 0);
+      const inviteCode = document.getElementById('newInviteCode').value.trim().toUpperCase();
+      const hideSavings = document.getElementById('newHideSavings').checked;
+
+      if (!coupleName || !inviteCode) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const { error } = await supabaseClient.from('workspaces').insert({
+        couple_name: coupleName,
+        wedding_date: weddingDate,
+        target_budget: targetBudget,
+        invite_code: inviteCode,
+        wo_owner_id: woState.user.id,
+        hide_savings_from_wo: hideSavings
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Buat Workspace';
+
+      if (error) {
+        alertBox.innerHTML = `<div class="alert alert-error" style="margin-bottom:10px;">Gagal membuat workspace: ${esc(error.message)}</div>`;
+        return;
+      }
+
+      closeCreateModal();
+      showToast(`Workspace "${coupleName}" berhasil dibuat!`);
+      await loadWoData();
+    }
+
+    function openDetail(wsId) {
+      const ws = woState.workspaces.find(w => w.id === wsId);
+      if (!ws) return;
+      const mems = woState.members.filter(m => m.workspace_id === wsId);
+      const rab = woState.rab.filter(r => r.workspace_id === wsId).reduce((s, r) => s + Number(r.estimated_budget || 0), 0);
+      const spent = woState.tx.filter(t => t.workspace_id === wsId).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const prog = getWorkspaceProgress(wsId);
+      const guests = woState.guests.filter(g => g.workspace_id === wsId);
+      const pax = guests.reduce((s, g) => s + Number(g.pax_estimate || 0), 0);
+      const vendors = woState.vendors.filter(v => v.workspace_id === wsId).length;
+
+      document.getElementById('detailTitle').textContent = ws.couple_name;
+      document.getElementById('detailBody').innerHTML = `
+        <div class="list-meta" style="margin-bottom:10px;">
+          Kode: <strong>${esc(ws.invite_code)}</strong> &middot;
+          Privasi Tabungan: <strong>${ws.hide_savings_from_wo ? 'Disembunyikan dari WO' : 'Terbuka untuk WO'}</strong>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-box"><div class="lbl">Target Budget</div><div class="val">${formatRp(ws.target_budget)}</div></div>
+          <div class="detail-box"><div class="lbl">Total RAB</div><div class="val">${formatRp(rab)}</div></div>
+          <div class="detail-box"><div class="lbl">Realisasi</div><div class="val">${formatRp(spent)}</div></div>
+          <div class="detail-box"><div class="lbl">Progres Tugas</div><div class="val">${prog.done} / ${prog.total}</div></div>
+          <div class="detail-box"><div class="lbl">Daftar Tamu</div><div class="val">${guests.length} (${pax} pax)</div></div>
+          <div class="detail-box"><div class="lbl">Vendor</div><div class="val">${vendors} vendor</div></div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="form-label">Anggota Terhubung (${mems.length})</div>
+          <div class="member-list">
+            ${mems.length
+              ? mems.map(m => `<div class="member-pill">${esc(m.display_name)} <span class="member-role">${esc(m.role)}</span> <span style="font-weight:400;color:var(--ink-muted);">${esc(m.email)}</span></div>`).join('')
+              : '<span class="list-meta">Belum ada pasangan yang bergabung. Bagikan kode invite ke klien.</span>'}
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-outline btn-sm" onclick="closeDetail()">Tutup</button>
+          <a class="btn btn-gold btn-sm" style="text-decoration:none;" href="index.html?ws_id=${ws.id}">Masuk &amp; Kelola Klien</a>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetail() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    async function deleteClient(wsId, name) {
+      if (!confirm(`Yakin ingin menghapus workspace "${name}" beserta seluruh datanya secara permanen?`)) return;
+      const { error } = await supabaseClient.from('workspaces').delete().eq('id', wsId);
+      if (error) {
+        showToast('Gagal menghapus: ' + error.message, true);
+        return;
+      }
+      showToast(`Workspace "${name}" telah dihapus.`);
+      await loadWoData();
+    }
+
+    async function saveWoProfile(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveProfileBtn');
+      const alertBox = document.getElementById('profileAlert');
+      btn.disabled = true;
+      alertBox.innerHTML = '';
+
+      const payload = {
+        business_name: document.getElementById('profBusinessName').value.trim(),
+        whatsapp: document.getElementById('profWhatsapp').value.trim() || null,
+        logo_url: document.getElementById('profLogoUrl').value.trim() || null
+      };
+
+      const { error } = await supabaseClient
+        .from('wo_profiles')
+        .update(payload)
+        .eq('user_id', woState.user.id);
+
+      btn.disabled = false;
+
+      if (error) {
+        alertBox.innerHTML = `<div class="alert alert-error">Gagal menyimpan: ${esc(error.message)}</div>`;
+      } else {
+        woState.profile = { ...woState.profile, ...payload };
+        renderProfileHeader();
+        renderAppInfo();
+        alertBox.innerHTML = `<div class="alert alert-success">Profil WO berhasil diperbarui!</div>`;
+        showToast('Profil WO disimpan.');
+      }
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const btn = document.getElementById('changePwBtn');
+      const alertBox = document.getElementById('passwordAlert');
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      alertBox.innerHTML = '';
+
+      if (newPassword.length < 6) {
+        alertBox.innerHTML = '<div class="alert alert-error" style="margin-bottom:10px;">Password baru minimal 6 karakter.</div>';
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        alertBox.innerHTML = '<div class="alert alert-error" style="margin-bottom:10px;">Konfirmasi password tidak sama.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+
+      btn.disabled = false;
+      btn.textContent = 'Ubah Password';
+
+      if (error) {
+        alertBox.innerHTML = `<div class="alert alert-error" style="margin-bottom:10px;">Gagal mengubah password: ${esc(error.message)}</div>`;
+        return;
+      }
+
+      document.getElementById('passwordForm').reset();
+      alertBox.innerHTML = '<div class="alert alert-success" style="margin-bottom:10px;">Password akun berhasil diubah! Gunakan password baru saat login berikutnya.</div>';
+      showToast('Password berhasil diubah.');
+    }
+
+    async function handleLogout() {
+      await supabaseClient.auth.signOut();
+      location.href = 'index.html';
+    }
+
+    initWo();
+  </script>
+</body>
+</html>

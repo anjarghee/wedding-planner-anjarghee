@@ -4,9 +4,459 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wedding Planner — Anjarghee Invitation</title>
+  <meta name="description" content="Ruang persiapan pernikahan berdua & portal mitra vendor (WO, MUA, Dekorasi, dll). Gratis, rapi & tersinkron real-time." />
+  <meta property="og:title" content="Wedding Planner — Anjarghee Invitation" />
+  <meta property="og:description" content="Ruang persiapan pernikahan berdua & portal mitra vendor. Gratis, rapi & tersinkron real-time." />
+  <meta property="og:type" content="website" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    /* Styling tambahan untuk halaman login baru (role switcher, lupa password, bantuan) */
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: #f0ebe0;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #e4dccb;
+    }
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted, #5c635f);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-btn.active {
+      background: var(--emerald, #16382c);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(22, 56, 44, 0.2);
+    }
+    .auth-trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f3f7f5;
+      border: 1px solid #d7e5de;
+      color: var(--emerald, #16382c);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .auth-util-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .auth-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--emerald, #16382c);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .auth-link-btn:hover {
+      text-decoration: underline;
+    }
+    .auth-note-mini {
+      font-size: 11px;
+      color: var(--ink-muted, #6b7280);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+    .auth-vendor-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #8a5c05;
+      background: #fff4d9;
+      border: 1px solid #e6c678;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /* Styling tab pemisah pada popup Panduan Cara Kerja */
+    .guide-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f0ebe0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid #e4dccb;
+    }
+    .guide-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted, #4f5f59);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .guide-tab.active {
+      background: var(--emerald, #16382c);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(22, 56, 44, 0.18);
+    }
+    .guide-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .guide-step {
+      background: #fdfcfa;
+      border: 1px solid var(--border, #e6dfd2);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+    .guide-step-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--emerald, #16382c);
+      margin-bottom: 4px;
+    }
+    .guide-step p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted, #5c635f);
+      line-height: 1.5;
+    }
+
+    /* === TOGGLE TAMPILAN MOBILE: CARD VS TABEL & ZOOM KHUSUS TABEL === */
+    :root {
+      --tbl-zoom: 1;
+    }
+    .mobile-view-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 10px 0;
+    }
+    .mobile-view-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mobile-view-label {
+      font-size: 11.5px;
+      color: var(--ink-muted, #5c635f);
+      font-weight: 600;
+    }
+    .mobile-view-toggle {
+      display: inline-flex;
+      background: #f0ebe0;
+      border: 1px solid #e4dccb;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .mvt-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted, #5c635f);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mvt-btn.active {
+      background: var(--emerald, #16382c);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(22, 56, 44, 0.2);
+    }
+
+    /* Kontrol zoom tabel (- | 100% | +) hanya tampil saat mode Tabel aktif */
+    .table-zoom-controls {
+      display: none;
+      align-items: center;
+      background: #f7f4ee;
+      border: 1px solid #e4dccb;
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    body.mobile-view-table .table-zoom-controls {
+      display: inline-flex;
+    }
+    .tz-btn {
+      border: none;
+      background: #ffffff;
+      color: var(--emerald, #16382c);
+      width: 26px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      padding: 0;
+    }
+    .tz-btn:active {
+      background: #eae3d5;
+    }
+    .tz-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .tz-label {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted, #5c635f);
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 38px;
+      text-align: center;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-view-bar {
+        display: flex;
+      }
+
+      /* Saat mode TABEL aktif di mobile */
+      body.mobile-view-table .table-wrap {
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        max-height: 68vh;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid var(--border, #e6dfd2);
+        border-radius: 12px;
+        background: #fff;
+        padding: 0 !important;
+      }
+      body.mobile-view-table .data-table {
+        display: table !important;
+        width: max-content !important;
+        min-width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        margin: 0 !important;
+      }
+      body.mobile-view-table .data-table thead {
+        display: table-header-group !important;
+      }
+      body.mobile-view-table .data-table tbody {
+        display: table-row-group !important;
+      }
+      body.mobile-view-table .data-table tfoot {
+        display: table-footer-group !important;
+      }
+      body.mobile-view-table .data-table tr {
+        display: table-row !important;
+        background: #fff !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body.mobile-view-table .data-table th,
+      body.mobile-view-table .data-table td {
+        display: table-cell !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        text-align: left;
+        padding: calc(10px * var(--tbl-zoom)) calc(12px * var(--tbl-zoom)) !important;
+        border: none !important;
+        border-bottom: 1px solid var(--border, #e6dfd2) !important;
+        border-right: 1px solid #f2ede3;
+        font-size: calc(12.5px * var(--tbl-zoom)) !important;
+      }
+      body.mobile-view-table .data-table .status-btn,
+      body.mobile-view-table .data-table .btn-edit-sm,
+      body.mobile-view-table .data-table .btn-danger-ghost,
+      body.mobile-view-table .data-table .chip {
+        font-size: calc(11.5px * var(--tbl-zoom)) !important;
+        padding: calc(4px * var(--tbl-zoom)) calc(8px * var(--tbl-zoom)) !important;
+      }
+      body.mobile-view-table .data-table td.td-num,
+      body.mobile-view-table .data-table th.td-num {
+        text-align: right !important;
+      }
+      body.mobile-view-table .data-table td::before {
+        content: none !important;
+        display: none !important;
+      }
+      /* Header sticky di atas */
+      body.mobile-view-table .data-table thead th {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 3 !important;
+        background: #f7f4ee !important;
+        color: var(--emerald, #16382c) !important;
+        font-weight: 700 !important;
+        border-bottom: 1px solid #dfd7c6 !important;
+      }
+      /* Kolom pertama sticky di kiri */
+      body.mobile-view-table .data-table tbody td:first-child,
+      body.mobile-view-table .data-table tfoot td:first-child {
+        position: sticky !important;
+        left: 0 !important;
+        z-index: 2 !important;
+        background: #ffffff !important;
+        min-width: calc(125px * var(--tbl-zoom));
+        max-width: calc(185px * var(--tbl-zoom));
+        white-space: normal !important;
+        box-shadow: 2px 0 6px -2px rgba(22, 56, 44, 0.12);
+      }
+      /* Sudut kiri atas (header kolom pertama) paling atas */
+      body.mobile-view-table .data-table thead th:first-child {
+        position: sticky !important;
+        top: 0 !important;
+        left: 0 !important;
+        z-index: 5 !important;
+        background: #f7f4ee !important;
+        box-shadow: 2px 0 6px -2px rgba(22, 56, 44, 0.12);
+      }
+      /* Baris total footer */
+      body.mobile-view-table .data-table tfoot tr.total-row td {
+        background: #f8f6f1 !important;
+        font-weight: 700 !important;
+      }
+      body.mobile-view-table .data-table tfoot tr.total-row td:first-child {
+        background: #f8f6f1 !important;
+      }
+      /* Baris pemisah fase checklist */
+      body.mobile-view-table .data-table tr.phase-row td {
+        position: static !important;
+        background: #f0ebe0 !important;
+        box-shadow: none !important;
+        padding: calc(8px * var(--tbl-zoom)) calc(12px * var(--tbl-zoom)) !important;
+        max-width: none !important;
+      }
+      body.mobile-view-table .data-table tr.phase-row .phase-row-inner {
+        position: sticky !important;
+        left: calc(12px * var(--tbl-zoom)) !important;
+        display: inline-flex !important;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap !important;
+        z-index: 2;
+      }
+      body.mobile-view-table .data-table .td-actions {
+        display: inline-flex !important;
+        gap: calc(6px * var(--tbl-zoom));
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+      }
+    }
+
+    /* === TOMBOL IKON PROFIL DI POJOK KANAN ATAS === */
+    .topbar {
+      position: relative;
+    }
+    .topbar-profile-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid #dfd7c6;
+      background: #ffffff;
+      color: var(--emerald, #16382c);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    /* Desktop: sejajar rapi di ujung kanan topbar tanpa menimpa tombol Admin */
+    @media (min-width: 769px) {
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .topbar > div:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding-right: 0;
+      }
+      .topbar-actions {
+        order: 2;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+      .topbar-actions > * {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .topbar-profile-btn {
+        order: 3;
+        position: static;
+      }
+      /* Rapikan angka stat card agar tidak terpotong ke bawah (Rp50.000. / 000) */
+      .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+      .stat-value {
+        font-size: clamp(16px, 1.8vw, 22px);
+        white-space: nowrap;
+        letter-spacing: -0.02em;
+      }
+    }
+    /* Mobile: tetap menempel rapi di pojok kanan atas sejajar judul */
+    @media (max-width: 768px) {
+      .topbar > div:first-child {
+        padding-right: 46px;
+      }
+      .topbar-profile-btn {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 10;
+        width: 34px;
+        height: 34px;
+      }
+    }
+    .topbar-profile-btn:hover {
+      background: #f7f4ee;
+      border-color: var(--emerald, #16382c);
+    }
+    .topbar-profile-btn.active {
+      background: var(--emerald, #16382c);
+      color: #ffffff;
+      border-color: var(--emerald, #16382c);
+      box-shadow: 0 2px 6px rgba(22, 56, 44, 0.22);
+    }
+  </style>
 </head>
 <body>
 
@@ -33,20 +483,59 @@
     </div>
   </div>
 
-  <!-- AUTH -->
+  <!-- AUTH (BARU: ROLE SWITCHER PENGANTIN / VENDOR, LUPA PASSWORD EMAIL, BANTUAN WA, ONBOARDING) -->
   <div id="authView" class="auth-wrapper hidden">
     <div class="auth-card">
       <div class="brand-mark">
         <div class="brand-eyebrow">Wedding Planner</div>
         <h1 class="brand-title serif">Anjarghee Invitation</h1>
-        <p class="brand-subtitle">Ruang persiapan pernikahan berdua, rapi &amp; tersinkron real-time.</p>
+        <p class="brand-subtitle" id="authSubtitle">Ruang persiapan pernikahan berdua, rapi &amp; tersinkron real-time.</p>
       </div>
+
       <div id="authAlert"></div>
-      <div class="tab-switch">
-        <button id="tabLoginBtn" class="tab-btn active" onclick="switchAuthTab('login')">Masuk</button>
-        <button id="tabRegisterBtn" class="tab-btn" onclick="switchAuthTab('register')">Daftar Akun</button>
+
+      <!-- PEMILIH PERAN -->
+      <div class="role-switch" role="tablist" aria-label="Pilih Peran">
+        <button type="button" id="roleCoupleBtn" class="role-btn active" onclick="switchAuthRole('couple')">Calon Pengantin</button>
+        <button type="button" id="roleVendorBtn" class="role-btn" onclick="switchAuthRole('vendor')">Mitra Vendor</button>
       </div>
+
+      <!-- SUB-TAB MASUK / DAFTAR -->
+      <div class="tab-switch">
+        <button type="button" id="tabLoginBtn" class="tab-btn active" onclick="switchAuthTab('login')">Masuk</button>
+        <button type="button" id="tabRegisterBtn" class="tab-btn" onclick="switchAuthTab('register')">Daftar Akun</button>
+      </div>
+
       <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <!-- FIELD KHUSUS DAFTAR MITRA VENDOR -->
+        <div id="vendorRegisterFields" class="hidden">
+          <div style="text-align:center;">
+            <span class="auth-vendor-badge" id="vendorQuotaBadge">Langsung Aktif &middot; Kuota Awal 10 Klien</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vendorBusinessName">Nama Usaha / Brand</label>
+            <input class="form-input" type="text" id="vendorBusinessName" placeholder="Contoh: Raka Wedding Organizer" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="vendorCategory">Kategori Vendor</label>
+              <select class="form-select" id="vendorCategory">
+                <option value="WO">Wedding Organizer (WO)</option>
+                <option value="MUA">MUA &amp; Busana</option>
+                <option value="Dekorasi">Dekorasi</option>
+                <option value="Fotografer">Fotografer / Video</option>
+                <option value="Venue">Venue / Gedung</option>
+                <option value="Catering">Catering</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="vendorWhatsapp">No. WhatsApp</label>
+              <input class="form-input" type="tel" id="vendorWhatsapp" placeholder="0812xxxxxxxx" />
+            </div>
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label" for="authEmail">Email</label>
           <input class="form-input" type="email" id="authEmail" placeholder="nama@email.com" required />
@@ -57,14 +546,26 @@
             <input class="form-input" type="password" id="authPassword" placeholder="Minimal 6 karakter" minlength="6" required />
             <button type="button" class="password-toggle" onclick="togglePassword('authPassword', this)">Lihat</button>
           </div>
+          <div id="authPasswordNote" class="auth-note-mini">Gunakan password baru khusus untuk aplikasi ini (bukan password email Anda).</div>
         </div>
+
         <button id="authSubmitBtn" type="submit" class="btn btn-primary" style="margin-top:8px;">Masuk ke Aplikasi</button>
+
+        <div class="auth-util-row">
+          <button type="button" id="forgotPassBtn" class="auth-link-btn" onclick="handleForgotPassword()">Lupa password?</button>
+          <a id="authHelpLink"
+             href="https://wa.me/6282314645425?text=Halo%20Admin%20Anjarghee%20Invitation%2C%20saya%20butuh%20bantuan%20terkait%20aplikasi%20Wedding%20Planner."
+             target="_blank" rel="noopener"
+             class="auth-link-btn">Bantuan</a>
+        </div>
       </form>
 
-      <!-- PANDUAN SINGKAT CARA KERJA -->
+      <!-- PANDUAN SINGKAT CARA KERJA (DINAMIS SESUAI PERAN) -->
       <div class="auth-guide">
-        <div class="auth-guide-title">Cara Kerja dalam 3 Langkah</div>
-        <div class="guide-steps-mini">
+        <div class="auth-guide-title" id="authGuideTitle">Cara Kerja dalam 3 Langkah</div>
+
+        <!-- ONBOARDING CALON PENGANTIN -->
+        <div id="guideCoupleSteps" class="guide-steps-mini">
           <div class="guide-step-pill">
             <div class="guide-step-num">1</div>
             <strong>Daftar</strong>
@@ -81,6 +582,26 @@
             <span>Sinkron real-time dari HP</span>
           </div>
         </div>
+
+        <!-- ONBOARDING MITRA VENDOR -->
+        <div id="guideVendorSteps" class="guide-steps-mini hidden">
+          <div class="guide-step-pill">
+            <div class="guide-step-num">1</div>
+            <strong>Daftar Akun</strong>
+            <span>Isi profil usaha &amp; langsung aktif</span>
+          </div>
+          <div class="guide-step-pill">
+            <div class="guide-step-num">2</div>
+            <strong>Buat Klien</strong>
+            <span>Tiap pasangan punya kode unik</span>
+          </div>
+          <div class="guide-step-pill">
+            <div class="guide-step-num">3</div>
+            <strong>Pantau Semua</strong>
+            <span>RAB, vendor &amp; tamu di 1 panel</span>
+          </div>
+        </div>
+
         <button type="button" class="auth-guide-link" onclick="openGuideModal()">Baru pertama kali? Lihat panduan lengkap &rarr;</button>
       </div>
     </div>
@@ -148,7 +669,6 @@
         <button class="side-item" data-page="guests" onclick="showPage('guests')"><span class="side-icon">&#9786;</span><span>Tamu &amp; Katering</span></button>
         <button class="side-item" data-page="dresscode" onclick="showPage('dresscode')"><span class="side-icon">&#9830;</span><span>Dresscode</span></button>
         <button class="side-item" data-page="rundown" onclick="showPage('rundown')"><span class="side-icon">&#9201;</span><span>Panitia &amp; Rundown</span></button>
-        <button class="side-item" data-page="profile" onclick="showPage('profile')"><span class="side-icon">&#9825;</span><span>Profil &amp; Donasi</span></button>
       </nav>
       <div class="sidebar-footer">
         <button class="side-help-btn" onclick="openHelpModal()"><span>&#10067;</span><span>Bantuan &amp; Request</span></button>
@@ -167,10 +687,16 @@
           <div class="topbar-title serif">Wedding Planner</div>
           <div class="topbar-meta" id="currentUserMeta">Memuat...</div>
         </div>
+        <button type="button" id="topbarProfileBtn" class="topbar-profile-btn" onclick="showPage('profile')" title="Profil" aria-label="Profil">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+          </svg>
+        </button>
         <div class="topbar-actions">
           <span class="badge-live"><span class="dot-live"></span> Live Sync</span>
+          <a id="vendorPanelLinkBtn" href="wo.html" class="btn btn-outline btn-sm hidden">Panel Vendor</a>
           <a id="adminLinkBtn" href="admin.html" class="btn btn-outline btn-sm hidden">Admin</a>
-          <button class="btn btn-outline btn-sm" onclick="handleLogout()">Keluar</button>
         </div>
       </header>
 
@@ -490,6 +1016,16 @@
               <button id="passSaveBtn" type="submit" class="btn btn-gold">Perbarui Password</button>
             </form>
           </div>
+
+          <div class="card">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div>
+                <div class="card-title">Keluar Akun</div>
+                <div class="list-meta">Keluar dari sesi Wedding Planner pada perangkat ini.</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger" onclick="handleLogout()">Keluar</button>
+          </div>
         </div>
 
         <div id="profile-donasi" class="hidden">
@@ -549,11 +1085,6 @@
           <strong>Panitia &amp; Rundown</strong>
           <span>Susunan acara</span>
         </button>
-        <button class="sheet-item" onclick="showPage('profile'); closeMobileMenu();">
-          <span class="sheet-item-icon">&#9825;</span>
-          <strong>Profil &amp; Donasi</strong>
-          <span>Akun &amp; dukungan</span>
-        </button>
       </div>
       <button class="btn btn-outline" style="margin-top:12px;" onclick="closeMobileMenu(); openHelpModal();">&#10067; Bantuan &amp; Request Fitur</button>
     </div>
@@ -585,27 +1116,64 @@
     </div>
   </div>
 
-  <!-- MODAL PANDUAN CARA KERJA -->
+  <!-- MODAL PANDUAN CARA KERJA (TERPISAH: CALON PENGANTIN & MITRA VENDOR) -->
   <div id="guideModalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeGuideModal()">
     <div class="modal-card">
-      <div class="modal-head"><div class="card-title">Cara Kerja Wedding Planner</div><button class="modal-close" onclick="closeGuideModal()">&times;</button></div>
-      <div class="help-option" style="cursor:default;">
-        <strong>1. Daftar &amp; Login</strong>
-        <span>Buat akun pakai email &amp; password (minimal 6 karakter). Gratis dan data tersimpan aman.</span>
+      <div class="modal-head">
+        <div class="card-title">Cara Kerja Wedding Planner</div>
+        <button class="modal-close" onclick="closeGuideModal()">&times;</button>
       </div>
-      <div class="help-option" style="cursor:default;">
-        <strong>2. Buat Ruang atau Gabung Kode Pasangan</strong>
-        <span>Cukup 1 orang membuat ruang persiapan dan membagikan <strong>Kode Pasangan</strong> ke pasangan. Keduanya langsung tersinkron real-time.</span>
+
+      <div class="guide-tabs" role="tablist" aria-label="Pilih Panduan">
+        <button type="button" class="guide-tab active" data-guide="couple" onclick="switchGuideTab('couple')">
+          Calon Pengantin
+        </button>
+        <button type="button" class="guide-tab" data-guide="vendor" onclick="switchGuideTab('vendor')">
+          Mitra Vendor
+        </button>
       </div>
-      <div class="help-option" style="cursor:default;">
-        <strong>3. Atur RAB, Tabungan, Checklist, Vendor &amp; Tamu</strong>
-        <span>Catat estimasi biaya, realisasi pembayaran, tabungan terkumpul, jadwal DP vendor, hingga impor daftar tamu dari Excel.</span>
+
+      <!-- Panduan Calon Pengantin -->
+      <div id="guide-couple" class="guide-panel">
+        <div class="guide-step">
+          <div class="guide-step-title">1. Daftar &amp; Masuk</div>
+          <p>Buat akun menggunakan email dan password (minimal 6 karakter), lalu login ke aplikasi.</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">2. Buat Ruang atau Gabung Kode</div>
+          <p>Cukup 1 orang yang membuat ruang persiapan, lalu bagikan <strong>Kode Pasangan</strong> ke pasanganmu agar data keduanya langsung tersinkron real-time.</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">3. Kelola Persiapan Berdua</div>
+          <p>Catat target budget, RAB, checklist tugas, vendor, hingga daftar tamu dalam satu tempat.</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">4. Link View-Only Keluarga / WO</div>
+          <p>Bagikan link khusus tanpa akses edit—seluruh nominal uang otomatis disembunyikan.</p>
+        </div>
       </div>
-      <div class="help-option" style="cursor:default;">
-        <strong>4. Link View-Only Keluarga / WO</strong>
-        <span>Bagikan link khusus ke keluarga atau WO tanpa akses edit—seluruh nominal uang otomatis disembunyikan.</span>
+
+      <!-- Panduan Mitra Vendor -->
+      <div id="guide-vendor" class="guide-panel hidden">
+        <div class="guide-step">
+          <div class="guide-step-title">1. Daftar Sebagai Mitra Vendor</div>
+          <p>Pilih tab <strong>Mitra Vendor</strong> saat mendaftar (WO, MUA, Dekorasi, dll.) dengan email, nama usaha, dan nomor WhatsApp.</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">2. Buat Workspace Klien</div>
+          <p>Akun langsung aktif dan kamu bisa membuat serta memantau banyak workspace pasangan dari satu Panel Vendor.</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">3. Bagikan Kode ke Klien</div>
+          <p>Kirim <strong>Kode Pasangan</strong> ke calon pengantin agar mereka bisa masuk dan memantau persiapan bareng timmu.</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">4. Privasi Tabungan Terjaga</div>
+          <p>Tersedia opsi untuk menyembunyikan catatan tabungan klien agar privasi pasangan tetap aman.</p>
+        </div>
       </div>
-      <button class="btn btn-primary" onclick="closeGuideModal()">Mengerti, Mulai Sekarang</button>
+
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeGuideModal()">Mengerti, Mulai Sekarang</button>
     </div>
   </div>
 
@@ -623,15 +1191,16 @@
   <script src="config.js"></script>
   <script>
     const state = {
-      user: null, isSuperadmin: false,
-      settings: { brand_name:'Anjarghee Invitation', brand_url:'https://anjarghee.invit.id/', dana_number:'082314645425', dana_name:'Anjarghee Invitation', donation_message:'Aplikasi Wedding Planner ini dibuat 100% gratis untuk membantu kalian menyiapkan hari bahagia dengan lebih tenang dan teratur.', maintenance_mode:false, announcement_text:'' },
+      user: null, isSuperadmin: false, isVendor: false,
+      settings: { brand_name:'Anjarghee Invitation', brand_url:'https://anjarghee.invit.id/', dana_number:'082314645425', dana_name:'Anjarghee Invitation', donation_message:'Aplikasi Wedding Planner ini dibuat 100% gratis untuk membantu kalian menyiapkan hari bahagia dengan lebih tenang dan teratur.', maintenance_mode:false, announcement_text:'', default_vendor_quota:10 },
       workspace: null, member: null,
       rab:[], tx:[], savings:[], checklists:[], seserahan:[], vendors:[], guests:[], dresscodes:[], rundown:[],
       realtimeChannel: null, countdownTimer: null, modalType: null, editId: null,
       showFullCode: false, confirmResolver: null
     };
 
-    let authMode = 'login';
+    let authRole = 'couple'; // 'couple' | 'vendor'
+    let authMode = 'login';  // 'login' | 'register'
     const formatRp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const pad2 = (n) => String(n).padStart(2, '0');
@@ -694,15 +1263,109 @@
     function showView(id) { ['maintenanceView','authView','onboardingView','appView'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id)); }
     function showAlert(elId, msg, type = 'error') { document.getElementById(elId).innerHTML = `<div class="alert alert-${type}">${msg}</div>`; }
     function togglePassword(id, btn) { const i = document.getElementById(id); i.type = i.type === 'password' ? 'text' : 'password'; btn.textContent = i.type === 'password' ? 'Lihat' : 'Sembunyi'; }
-    function switchAuthTab(m) { authMode = m; document.getElementById('tabLoginBtn').classList.toggle('active', m==='login'); document.getElementById('tabRegisterBtn').classList.toggle('active', m==='register'); document.getElementById('authSubmitBtn').textContent = m==='login'?'Masuk ke Aplikasi':'Buat Akun Baru'; }
+
+    // UPDATE TAMPILAN FORM AUTH (ROLE & TAB)
+    function updateAuthUI() {
+      const isVendor = authRole === 'vendor';
+      const isReg = authMode === 'register';
+
+      document.getElementById('roleCoupleBtn').classList.toggle('active', !isVendor);
+      document.getElementById('roleVendorBtn').classList.toggle('active', isVendor);
+      document.getElementById('tabLoginBtn').classList.toggle('active', !isReg);
+      document.getElementById('tabRegisterBtn').classList.toggle('active', isReg);
+
+      document.getElementById('authSubtitle').textContent = isVendor
+        ? 'Kelola banyak klien pernikahan dari satu dashboard.'
+        : 'Ruang persiapan pernikahan berdua, rapi & tersinkron real-time.';
+
+      const showVendorFields = isVendor && isReg;
+      document.getElementById('vendorRegisterFields').classList.toggle('hidden', !showVendorFields);
+      document.getElementById('vendorBusinessName').required = showVendorFields;
+      document.getElementById('vendorWhatsapp').required = showVendorFields;
+
+      document.getElementById('guideCoupleSteps').classList.toggle('hidden', isVendor);
+      document.getElementById('guideVendorSteps').classList.toggle('hidden', !isVendor);
+      document.getElementById('authGuideTitle').textContent = isVendor
+        ? 'Alur Mitra Vendor (3 Langkah)'
+        : 'Cara Kerja dalam 3 Langkah';
+
+      document.getElementById('forgotPassBtn').classList.toggle('hidden', isReg);
+      document.getElementById('authPasswordNote').textContent = isReg
+        ? 'Buat password baru khusus untuk aplikasi ini (bukan password email Anda).'
+        : 'Masukkan password akun Wedding Planner Anda.';
+
+      if (isVendor) {
+        document.getElementById('authSubmitBtn').textContent = isReg ? 'Daftar sebagai Mitra Vendor' : 'Masuk Panel Vendor';
+        document.getElementById('authHelpLink').href = 'https://wa.me/6282314645425?text=' + encodeURIComponent('Halo Admin Anjarghee Invitation, saya butuh bantuan terkait akun Mitra Vendor Wedding Planner.');
+      } else {
+        document.getElementById('authSubmitBtn').textContent = isReg ? 'Buat Akun Baru' : 'Masuk ke Aplikasi';
+        document.getElementById('authHelpLink').href = 'https://wa.me/6282314645425?text=' + encodeURIComponent('Halo Admin Anjarghee Invitation, saya butuh bantuan terkait aplikasi Wedding Planner.');
+      }
+      document.getElementById('authAlert').innerHTML = '';
+    }
+
+    function switchAuthRole(role) {
+      authRole = role;
+      updateAuthUI();
+    }
+
+    function switchAuthTab(m) {
+      authMode = m;
+      updateAuthUI();
+    }
+
+    // LUPA PASSWORD VIA EMAIL (SUPABASE AUTH)
+    async function handleForgotPassword() {
+      const email = (document.getElementById('authEmail').value || '').trim();
+      if (!email) {
+        showAlert('authAlert', 'Ketik alamat email akun Anda di kolom Email terlebih dahulu, lalu klik "Lupa password?".', 'error');
+        document.getElementById('authEmail').focus();
+        return;
+      }
+      setLoading(true, 'Mengirim link reset password...');
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        showAlert('authAlert', `Link reset password sudah dikirim ke <strong>${esc(email)}</strong>. Silakan cek Inbox atau folder Spam.`, 'success');
+        showToast('Link reset password terkirim ke email.');
+      } catch (err) {
+        showAlert('authAlert', 'Gagal mengirim link reset: ' + (err.message || err));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // TANGKAP EVENT RESET PASSWORD DARI EMAIL
+    supabaseClient.auth.onAuthStateChange(async (event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        const newPassword = prompt('Masukkan password baru akun Wedding Planner Anda (minimal 6 karakter):');
+        if (!newPassword || newPassword.length < 6) {
+          showToast('Reset dibatalkan atau password kurang dari 6 karakter.', 'warn');
+          return;
+        }
+        setLoading(true, 'Menyimpan password baru...');
+        try {
+          const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+          if (error) throw error;
+          showToast('Password berhasil diperbarui! Silakan lanjutkan.');
+        } catch (err) {
+          showToast('Gagal mengubah password: ' + (err.message || err), 'error');
+        } finally {
+          setLoading(false);
+        }
+      }
+    });
+
     function switchOnboardTab(m) { document.getElementById('tabCreateWs').classList.toggle('active', m==='create'); document.getElementById('tabJoinWs').classList.toggle('active', m==='join'); document.getElementById('createWsForm').classList.toggle('hidden', m!=='create'); document.getElementById('joinWsForm').classList.toggle('hidden', m!=='join'); }
 
     const ALL_PAGES = ['dashboard','finance','prep','vendor','guests','dresscode','rundown','profile'];
     function showPage(target) {
       ALL_PAGES.forEach(p => document.getElementById(`page-${p}`).classList.toggle('hidden', p !== target));
       document.querySelectorAll('.side-item').forEach(el => el.classList.toggle('active', el.dataset.page === target));
+      document.getElementById('topbarProfileBtn')?.classList.toggle('active', target === 'profile');
       document.querySelectorAll('.bottom-nav .nav-item').forEach(el => {
-        if (['guests','dresscode','rundown','profile'].includes(target)) {
+        if (['guests','dresscode','rundown'].includes(target)) {
           el.classList.toggle('active', el.dataset.page === 'menu');
         } else {
           el.classList.toggle('active', el.dataset.page === target);
@@ -725,7 +1388,18 @@
     }
     function openHelpModal() { document.getElementById('helpModalBackdrop').classList.remove('hidden'); }
     function closeHelpModal() { document.getElementById('helpModalBackdrop').classList.add('hidden'); }
-    function openGuideModal() { document.getElementById('guideModalBackdrop').classList.remove('hidden'); }
+
+    function switchGuideTab(role) {
+      document.querySelectorAll('.guide-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.guide === role);
+      });
+      document.getElementById('guide-couple').classList.toggle('hidden', role !== 'couple');
+      document.getElementById('guide-vendor').classList.toggle('hidden', role !== 'vendor');
+    }
+    function openGuideModal() {
+      switchGuideTab(authRole === 'vendor' ? 'vendor' : 'couple');
+      document.getElementById('guideModalBackdrop').classList.remove('hidden');
+    }
     function closeGuideModal() { document.getElementById('guideModalBackdrop').classList.add('hidden'); }
 
     function copyShareLink() {
@@ -870,11 +1544,17 @@
       document.getElementById('donationText').textContent = state.settings.donation_message;
       document.getElementById('danaOwner').textContent = state.settings.dana_name;
       document.getElementById('danaNumber').textContent = state.settings.dana_number;
+      const quotaBadge = document.getElementById('vendorQuotaBadge');
+      if (quotaBadge) {
+        const defaultQuota = Number(state.settings.default_vendor_quota || 10);
+        quotaBadge.innerHTML = `Langsung Aktif &middot; Kuota Awal ${defaultQuota} Klien`;
+      }
     }
 
     async function init() {
       setLoading(true, 'Menyiapkan aplikasi...');
       try {
+        updateAuthUI();
         await loadAppSettings();
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session) {
@@ -883,9 +1563,14 @@
           return;
         }
         state.user = session.user;
-        const { data: sa } = await supabaseClient.from('superadmins').select('user_id').eq('user_id', state.user.id).maybeSingle();
-        state.isSuperadmin = !!sa;
+        const [saRes, woRes] = await Promise.all([
+          supabaseClient.from('superadmins').select('user_id').eq('user_id', state.user.id).maybeSingle(),
+          supabaseClient.from('wo_profiles').select('user_id, is_active').eq('user_id', state.user.id).maybeSingle()
+        ]);
+        state.isSuperadmin = !!saRes.data;
+        state.isVendor = !!(woRes.data && woRes.data.is_active);
         document.getElementById('adminLinkBtn').classList.toggle('hidden', !state.isSuperadmin);
+        document.getElementById('vendorPanelLinkBtn').classList.toggle('hidden', !(state.isVendor || state.isSuperadmin));
         if (state.settings.maintenance_mode && !state.isSuperadmin) { document.getElementById('maintenanceMsg').textContent = state.settings.maintenance_message; showView('maintenanceView'); return; }
         await loadUserWorkspace();
       } finally {
@@ -893,16 +1578,112 @@
       }
     }
 
+    async function saveVendorProfileOnSignup(userId, email) {
+      const businessName = document.getElementById('vendorBusinessName').value.trim();
+      const vendorCategory = document.getElementById('vendorCategory').value;
+      const whatsapp = document.getElementById('vendorWhatsapp').value.trim();
+      const defaultQuota = Math.max(1, Number(state.settings.default_vendor_quota || 10));
+
+      const payload = {
+        user_id: userId,
+        business_name: businessName,
+        vendor_category: vendorCategory,
+        whatsapp: whatsapp,
+        email: email,
+        max_workspaces: defaultQuota,
+        is_active: true
+      };
+
+      const { error } = await supabaseClient.from('wo_profiles').upsert(payload);
+      if (error) {
+        // Fallback jika kolom vendor_category / email belum ditambahkan di SQL
+        const fallback = {
+          user_id: userId,
+          business_name: businessName,
+          whatsapp: whatsapp,
+          max_workspaces: defaultQuota,
+          is_active: true
+        };
+        const { error: fbErr } = await supabaseClient.from('wo_profiles').upsert(fallback);
+        if (fbErr) throw fbErr;
+      }
+    }
+
     async function handleAuthSubmit(e) {
       e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim(), password = document.getElementById('authPassword').value;
-      const btn = document.getElementById('authSubmitBtn'); btn.disabled = true;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const btn = document.getElementById('authSubmitBtn');
+      btn.disabled = true;
       setLoading(true, authMode === 'login' ? 'Masuk ke aplikasi...' : 'Membuat akun baru...');
+
       try {
-        if (authMode === 'login') { const { error } = await supabaseClient.auth.signInWithPassword({ email, password }); if (error) throw error; await init(); }
-        else { const { data, error } = await supabaseClient.auth.signUp({ email, password }); if (error) throw error; if (data.session) await init(); else { showAlert('authAlert','Cek email kamu untuk verifikasi, lalu masuk.','success'); switchAuthTab('login'); } }
-      } catch (err) { showAlert('authAlert', err.message || 'Terjadi kesalahan autentikasi.'); }
-      finally { btn.disabled = false; setLoading(false); }
+        if (authMode === 'login') {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+
+          if (authRole === 'vendor') {
+            const [woRes, saRes] = await Promise.all([
+              supabaseClient.from('wo_profiles').select('user_id, is_active').eq('user_id', data.user.id).maybeSingle(),
+              supabaseClient.from('superadmins').select('user_id').eq('user_id', data.user.id).maybeSingle()
+            ]);
+            if ((woRes.data && woRes.data.is_active) || saRes.data) {
+              location.href = 'wo.html';
+              return;
+            }
+            if (woRes.data && !woRes.data.is_active) {
+              showAlert('authAlert', 'Akun Mitra Vendor Anda sedang nonaktif. Silakan hubungi admin melalui tombol Bantuan.');
+              return;
+            }
+            showAlert('authAlert', 'Email ini belum terdaftar sebagai Mitra Vendor. Silakan pindah ke tab "Daftar Akun" untuk mendaftar sebagai vendor, atau masuk sebagai Calon Pengantin.');
+            return;
+          }
+
+          await init();
+        } else {
+          if (authRole === 'vendor') {
+            const bName = document.getElementById('vendorBusinessName').value.trim();
+            const wa = document.getElementById('vendorWhatsapp').value.trim();
+            if (!bName || !wa) {
+              showAlert('authAlert', 'Nama Usaha / Brand dan Nomor WhatsApp wajib diisi untuk Mitra Vendor.');
+              return;
+            }
+          }
+
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) throw error;
+
+          if (authRole === 'vendor') {
+            if (data.session && data.user) {
+              await saveVendorProfileOnSignup(data.user.id, email);
+              location.href = 'wo.html';
+              return;
+            } else {
+              showAlert('authAlert', 'Akun berhasil dibuat! Silakan cek inbox email Anda untuk verifikasi, lalu masuk kembali pada tab <strong>Mitra Vendor</strong>.', 'success');
+              switchAuthTab('login');
+              return;
+            }
+          }
+
+          if (data.session) await init();
+          else {
+            showAlert('authAlert', 'Akun berhasil dibuat! Cek email kamu untuk verifikasi, lalu masuk.', 'success');
+            switchAuthTab('login');
+          }
+        }
+      } catch (err) {
+        const msg = (err.message || '').toLowerCase();
+        if (msg.includes('invalid login credentials')) {
+          showAlert('authAlert', 'Email atau password salah. Gunakan "Lupa password?" jika Anda lupa kata sandi.');
+        } else if (msg.includes('already registered')) {
+          showAlert('authAlert', 'Email ini sudah terdaftar. Silakan langsung masuk di tab "Masuk".');
+        } else {
+          showAlert('authAlert', err.message || 'Terjadi kesalahan autentikasi.');
+        }
+      } finally {
+        btn.disabled = false;
+        setLoading(false);
+      }
     }
 
     async function handleLogout() {
@@ -914,12 +1695,12 @@
 
     async function loadUserWorkspace() {
       const targetWsId = new URLSearchParams(location.search).get('ws_id');
-      if (targetWsId && state.isSuperadmin) {
+      if (targetWsId && (state.isSuperadmin || state.isVendor)) {
         const { data: ws, error } = await supabaseClient.from('workspaces').select('*').eq('id', targetWsId).maybeSingle();
         if (!error && ws) {
           state.workspace = ws;
-          state.member = { display_name: 'Admin Support', role: 'SUPERADMIN' };
-          document.getElementById('supportModeBanner').classList.remove('hidden');
+          state.member = { display_name: state.isSuperadmin ? 'Admin Support' : 'Mitra Vendor', role: state.isSuperadmin ? 'SUPERADMIN' : 'VENDOR' };
+          document.getElementById('supportModeBanner').classList.toggle('hidden', !state.isSuperadmin);
           showView('appView');
           await refreshAllData();
           subscribeRealtime();
@@ -936,8 +1717,33 @@
     }
 
     function generateInviteCode(name) {
-      const clean = name.toUpperCase().replace(/[^A-Z0-9\s]+/g, ' ').trim().replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 12) || 'WEDDING';
-      return `${clean}-${Math.floor(100 + Math.random() * 900)}`;
+      const cleanName = String(name || '').trim();
+      if (!cleanName) return `WEDDING-${Math.floor(100 + Math.random() * 900)}`;
+
+      // Pisahkan berdasarkan "&", "/", atau kata "dan"
+      const sides = cleanName
+        .split(/\s*(?:&|\/|\bdan\b)\s*/i)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      let parts = [];
+      if (sides.length >= 2) {
+        // Ambil kata pertama dari masing-masing nama pasangan
+        parts = sides.slice(0, 2).map(side =>
+          side.replace(/[^a-zA-Z0-9\s]/g, '').split(/\s+/)[0].toUpperCase()
+        ).filter(Boolean);
+      } else {
+        // Fallback jika hanya 1 nama tanpa pemisah
+        parts = cleanName
+          .replace(/[^a-zA-Z0-9\s]/g, '')
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(p => p.toUpperCase());
+      }
+
+      const prefix = parts.length ? parts.join('-') : 'WEDDING';
+      return `${prefix}-${Math.floor(100 + Math.random() * 900)}`;
     }
 
     async function seedStarterData(wsId, actor) {
@@ -1552,6 +2358,68 @@
       state.realtimeChannel = ch.subscribe();
     }
 
+
+    // === TOGGLE TAMPILAN MOBILE: CARD VS TABEL & ZOOM TABEL ===
+    const TABLE_ZOOM_MIN = 0.6;
+    const TABLE_ZOOM_MAX = 1.5;
+    const TABLE_ZOOM_STEP = 0.1;
+
+    function setTableZoom(val) {
+      const clamped = Math.round(Math.min(TABLE_ZOOM_MAX, Math.max(TABLE_ZOOM_MIN, Number(val) || 1)) * 10) / 10;
+      localStorage.setItem('wp_table_zoom', String(clamped));
+      document.documentElement.style.setProperty('--tbl-zoom', String(clamped));
+      const pct = Math.round(clamped * 100) + '%';
+      document.querySelectorAll('.tz-label').forEach(el => { el.textContent = pct; });
+      document.querySelectorAll('.tz-out').forEach(btn => { btn.disabled = clamped <= TABLE_ZOOM_MIN; });
+      document.querySelectorAll('.tz-in').forEach(btn => { btn.disabled = clamped >= TABLE_ZOOM_MAX; });
+    }
+
+    function stepTableZoom(delta) {
+      const current = Number(localStorage.getItem('wp_table_zoom')) || 1;
+      setTableZoom(current + delta);
+    }
+
+    function setMobileViewMode(mode) {
+      const valid = mode === 'table' ? 'table' : 'card';
+      localStorage.setItem('wp_mobile_view_mode', valid);
+      document.body.classList.toggle('mobile-view-table', valid === 'table');
+      document.body.classList.toggle('mobile-view-card', valid === 'card');
+      document.querySelectorAll('.mvt-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === valid);
+      });
+    }
+
+    function injectMobileViewToggles() {
+      const targets = ['rabList','txList','savingsList','checklistList','kuaList','seserahanList','vendorList','guestList','dresscodeList','rundownList'];
+      targets.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || !el.parentElement) return;
+        if (el.previousElementSibling && el.previousElementSibling.classList.contains('mobile-view-bar')) return;
+        const bar = document.createElement('div');
+        bar.className = 'mobile-view-bar';
+        bar.innerHTML = `
+          <div class="mobile-view-left">
+            <span class="mobile-view-label">Tampilan:</span>
+            <div class="mobile-view-toggle" role="group" aria-label="Pilih tampilan mobile">
+              <button type="button" class="mvt-btn" data-mode="card" onclick="setMobileViewMode('card')">Card</button>
+              <button type="button" class="mvt-btn" data-mode="table" onclick="setMobileViewMode('table')">Tabel</button>
+            </div>
+          </div>
+          <div class="table-zoom-controls" role="group" aria-label="Zoom ukuran tabel">
+            <button type="button" class="tz-btn tz-out" onclick="stepTableZoom(-${TABLE_ZOOM_STEP})" title="Perkecil tabel">&minus;</button>
+            <button type="button" class="tz-label" onclick="setTableZoom(1)" title="Reset ke 100%">100%</button>
+            <button type="button" class="tz-btn tz-in" onclick="stepTableZoom(${TABLE_ZOOM_STEP})" title="Perbesar tabel">+</button>
+          </div>
+        `;
+        el.parentElement.insertBefore(bar, el);
+      });
+      const savedMode = localStorage.getItem('wp_mobile_view_mode') || 'card';
+      const savedZoom = Number(localStorage.getItem('wp_table_zoom')) || 1;
+      setMobileViewMode(savedMode);
+      setTableZoom(savedZoom);
+    }
+
+    injectMobileViewToggles();
     init();
   </script>
 </body>

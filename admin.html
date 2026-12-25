@@ -8,26 +8,296 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     .admin-wrap {
-      max-width: 1080px;
+      max-width: 1100px;
       margin: 0 auto;
       padding: 20px 16px 64px;
     }
+
+    /* TOPBAR */
+    .admin-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border, #e5dfd3);
+    }
+    .sys-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #cce3d8;
+      background: #eef7f3;
+      color: #166534;
+    }
+    .sys-pill.maint {
+      border-color: #f3c2c2;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .sys-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* TABS */
     .admin-tabs {
       display: flex;
       gap: 8px;
       margin-bottom: 18px;
       flex-wrap: wrap;
     }
+    .admin-tabs .subtab-btn {
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+
+    /* STAT VALUE ANTI-WRAP */
+    .stat-card .stat-value {
+      font-size: clamp(18px, 2.2vw, 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* CARD HEADER & FILTER TOOLBAR */
+    .admin-card-head {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border, #ece6da);
+    }
+    .admin-card-head.row-head {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .admin-filters {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) 155px 155px;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
     .ws-search {
       width: 100%;
-      max-width: 320px;
+      max-width: none;
     }
+    .ws-filter-select {
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* FILTER VENDOR BANNER */
+    .wo-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #eef7f3;
+      border: 1px solid #cce3d8;
+      color: #166534;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    /* ITEM ROWS (RAPI DESKTOP & MOBILE) */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: #fdfcfa;
+      border: 1px solid var(--border, #e8e2d5);
+      border-radius: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .item-row:hover {
+      border-color: #cbbba0;
+      box-shadow: 0 3px 12px rgba(22, 56, 44, 0.05);
+    }
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+    .item-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--emerald, #16382c);
+      margin-bottom: 6px;
+    }
+    .item-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12.5px;
+      color: var(--ink-muted, #5c635f);
+      line-height: 1.5;
+    }
+    .item-meta strong {
+      color: var(--ink, #1f2937);
+    }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+    .item-actions .btn,
+    .item-actions .btn-danger-ghost {
+      white-space: nowrap;
+    }
+
+    /* BADGE STATUS, SUMBER & KATEGORI */
+    .status-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-tag.active {
+      background: #e7f6ed;
+      color: #166534;
+      border: 1px solid #b9e4c9;
+    }
+    .status-tag.inactive {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #f5c2c2;
+    }
+    .status-tag.cat {
+      background: #f2f4f7;
+      color: #374151;
+      border: 1px solid #dde2e8;
+    }
+    .badge-source {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-source.wo {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .badge-source.direct {
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #e5e7eb;
+    }
+    .cd-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .cd-tag.urgent {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .cd-tag.soon {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+    .cd-tag.upcoming {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .cd-tag.past {
+      background: #e5e7eb;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+    .cd-tag.unset {
+      background: #f3f4f6;
+      color: #6b7280;
+      border: 1px solid #e5e7eb;
+    }
+
+    .toggle-more-wrap {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    /* KONTROL KUOTA PER VENDOR */
+    .quota-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f6f2ea;
+      border: 1px solid #e4dccb;
+      padding: 4px 6px 4px 10px;
+      border-radius: 10px;
+    }
+    .quota-control label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted, #5c635f);
+      white-space: nowrap;
+    }
+    .quota-input {
+      width: 60px;
+      padding: 4px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid #d5cbb8;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--emerald, #16382c);
+    }
+
+    /* TOGGLE & DETAIL */
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
+      background: var(--surface-soft, #f8f6f1);
+      border: 1px solid var(--border, #e5dfd3);
       padding: 12px 14px;
       border-radius: 12px;
       margin-bottom: 14px;
@@ -36,7 +306,7 @@
     .toggle-row input[type="checkbox"] {
       width: 20px;
       height: 20px;
-      accent-color: var(--emerald);
+      accent-color: var(--emerald, #16382c);
       cursor: pointer;
     }
     .detail-grid {
@@ -47,7 +317,7 @@
     }
     .detail-box {
       background: #fdfcfa;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border, #e5dfd3);
       border-radius: 12px;
       padding: 12px;
     }
@@ -69,7 +339,7 @@
       gap: 10px;
       flex-wrap: wrap;
       background: var(--surface-soft, #f8f6f1);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border, #e5dfd3);
       border-radius: 10px;
       padding: 10px 12px;
       margin-top: 8px;
@@ -104,9 +374,72 @@
       border-radius: 10px;
       margin: 12px 0 16px;
     }
+
+    /* TOAST */
+    .admin-toast-wrap {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+    .admin-toast {
+      background: #16382c;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      transition: opacity 0.25s ease;
+    }
+    .admin-toast.error { background: #b91c1c; }
+
+    /* RESPONSIVE MOBILE */
+    @media (max-width: 720px) {
+      .stat-card .stat-value {
+        font-size: clamp(15px, 4.4vw, 20px);
+      }
+      .item-row {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 13px 14px;
+        gap: 10px;
+      }
+      .item-actions {
+        justify-content: flex-start;
+        gap: 5px;
+        padding-top: 9px;
+        border-top: 1px dashed #e6dfd1;
+      }
+      .item-actions .btn,
+      .item-actions .btn-danger-ghost {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+      .admin-filters {
+        grid-template-columns: 1fr 1fr;
+      }
+      .admin-filters .ws-search {
+        grid-column: 1 / -1;
+      }
+      .quota-control {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .admin-card-head.row-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
   </style>
 </head>
 <body>
+
+  <div id="toastWrap" class="admin-toast-wrap"></div>
 
   <!-- LAYAR AKSES DITOLAK / BELUM LOGIN -->
   <div id="deniedView" class="auth-wrapper hidden">
@@ -122,24 +455,31 @@
 
   <!-- DASHBOARD SUPERADMIN -->
   <div id="adminView" class="admin-wrap hidden">
-    <header class="topbar">
+    <header class="admin-topbar">
       <div>
         <div class="brand-eyebrow" style="text-align:left;margin-bottom:2px;">Superadmin Panel</div>
         <div class="topbar-title serif">Anjarghee Invitation</div>
         <div class="topbar-meta" id="adminMeta">Memuat...</div>
       </div>
-      <div class="topbar-actions">
+      <div class="topbar-actions" style="flex-wrap:wrap;justify-content:flex-end;">
+        <span id="statSystemPill" class="sys-pill"><span class="sys-dot"></span><span id="statSystemMode">Online</span></span>
+        <a href="wo.html" class="btn btn-outline btn-sm">Panel Vendor</a>
         <a href="index.html" class="btn btn-outline btn-sm">Ke Aplikasi</a>
         <button class="btn btn-outline btn-sm" onclick="handleLogout()">Keluar</button>
       </div>
     </header>
 
     <!-- STATISTIK -->
-    <div class="stats-grid">
+    <div class="stats-grid" style="margin-bottom:18px;">
       <div class="stat-card">
         <div class="stat-label">Total Pasangan</div>
         <div class="stat-value" id="statWsCount">0</div>
-        <div class="stat-sub">Workspace aktif</div>
+        <div class="stat-sub" id="statWsBreakdown">0 dari WO · 0 tanpa WO</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mitra Vendor</div>
+        <div class="stat-value" id="statVendorCount">0</div>
+        <div class="stat-sub" id="statVendorSub">0 aktif</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Total Pengguna</div>
@@ -151,37 +491,73 @@
         <div class="stat-value" id="statGlobalSpent">Rp0</div>
         <div class="stat-sub">Semua workspace</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Status Sistem</div>
-        <div class="stat-value" id="statSystemMode" style="font-size:16px;">Online</div>
-        <div class="stat-sub" id="statSystemSub">Normal</div>
-      </div>
     </div>
 
     <!-- SUBTAB ADMIN -->
     <div class="admin-tabs">
-      <button class="subtab-btn active" onclick="switchAdminTab('workspaces', this)">Daftar Pasangan</button>
-      <button class="subtab-btn" onclick="switchAdminTab('settings', this)">Pengaturan Global &amp; Donasi</button>
+      <button class="subtab-btn active" data-tab="workspaces" onclick="switchAdminTab('workspaces', this)">Daftar Pasangan</button>
+      <button class="subtab-btn" data-tab="vendors" onclick="switchAdminTab('vendors', this)">Mitra Vendor &amp; Kuota</button>
+      <button class="subtab-btn" data-tab="settings" onclick="switchAdminTab('settings', this)">Pengaturan Global &amp; Donasi</button>
     </div>
 
     <!-- TAB 1: DAFTAR WORKSPACES -->
     <section id="tab-workspaces">
       <div class="card">
-        <div class="card-header" style="flex-wrap:wrap;">
-          <div class="card-title">Daftar Workspace Pasangan</div>
-          <input type="text" id="wsSearchInput" class="form-input ws-search" placeholder="Cari nama pasangan atau kode..." oninput="renderWorkspaces()" />
+        <div class="admin-card-head">
+          <div>
+            <div class="card-title">Daftar Workspace Pasangan</div>
+            <div class="list-meta">Kelola, salin kode, cek asal WO, atau bantu edit data klien.</div>
+          </div>
+          <div class="admin-filters">
+            <input type="text" id="wsSearchInput" class="form-input ws-search" placeholder="Cari nama pasangan, kode, atau WO..." oninput="onWorkspaceFilterChange()" />
+            <select id="wsSourceFilter" class="form-input ws-filter-select" onchange="onWorkspaceFilterChange()">
+              <option value="all">Semua Sumber</option>
+              <option value="wo">Dari WO</option>
+              <option value="direct">Tanpa WO</option>
+            </select>
+            <select id="wsStatusFilter" class="form-input ws-filter-select" onchange="onWorkspaceFilterChange()">
+              <option value="all">Semua Status</option>
+              <option value="active">Acara Aktif</option>
+              <option value="past">Sudah Lewat</option>
+              <option value="unset">Belum Diatur</option>
+            </select>
+          </div>
         </div>
-        <div id="workspaceList">
+        <div id="woFilterBar" class="wo-filter-bar hidden">
+          <span>Menampilkan klien milik mitra: <strong id="woFilterName">-</strong></span>
+          <button type="button" class="btn btn-outline btn-sm" style="background:#fff;padding:4px 10px;" onclick="clearVendorFilter()">Tampilkan Semua</button>
+        </div>
+        <div id="workspaceList" class="item-list">
           <div class="empty-state">Memuat data pasangan...</div>
+        </div>
+        <div id="workspaceMoreWrap" class="toggle-more-wrap hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MITRA VENDOR & KUOTA PER AKUN -->
+    <section id="tab-vendors" class="hidden">
+      <div class="card">
+        <div class="admin-card-head row-head">
+          <div>
+            <div class="card-title">Daftar Mitra Vendor &amp; Kuota Klien</div>
+            <div class="list-meta">Ubah kuota klien per akun kapan saja tanpa memengaruhi kuota global pendaftar baru.</div>
+          </div>
+          <input type="text" id="vendorSearchInput" class="form-input ws-search" style="max-width:300px;" placeholder="Cari nama usaha, email, atau WA..." oninput="renderVendors()" />
+        </div>
+        <div id="vendorList" class="item-list">
+          <div class="empty-state">Memuat data mitra vendor...</div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: PENGATURAN GLOBAL -->
+    <!-- TAB 3: PENGATURAN GLOBAL -->
     <section id="tab-settings" class="hidden">
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">Pengaturan Aplikasi, Donasi &amp; Maintenance</div>
+        <div class="card-header" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+          <div>
+            <div class="card-title">Pengaturan Aplikasi, Kuota Awal &amp; Maintenance</div>
+            <div class="list-meta">Perubahan di sini langsung berlaku di halaman utama aplikasi.</div>
+          </div>
         </div>
         <div id="settingsAlert"></div>
         <form id="settingsForm" onsubmit="saveSettings(event)">
@@ -204,6 +580,14 @@
             <div class="form-group">
               <label class="form-label">Nama Pemilik DANA</label>
               <input class="form-input" type="text" id="setDanaName" required />
+            </div>
+          </div>
+
+          <div class="form-group" style="max-width:340px;">
+            <label class="form-label">Kuota Awal Mitra Vendor (Default)</label>
+            <input class="form-input" type="number" id="setDefaultVendorQuota" min="1" max="1000" value="10" required />
+            <div style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">
+              Berlaku untuk akun vendor baru yang mendaftar. Kuota vendor lama tetap diatur per akun di tab <strong>Mitra Vendor &amp; Kuota</strong>.
             </div>
           </div>
 
@@ -286,22 +670,89 @@
       user: null,
       workspaces: [],
       members: [],
+      woProfiles: [],
       tx: [],
       rab: [],
       checklists: [],
       guests: [],
       vendors: [],
-      settings: null
+      settings: null,
+      filterWoUserId: null,
+      wsShowAll: false
     };
 
+    const WS_INITIAL_LIMIT = 10;
     const formatRp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `admin-toast ${type === 'error' ? 'error' : ''}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 2600);
+    }
+
     function switchAdminTab(tab, btn) {
       document.querySelectorAll('.admin-tabs .subtab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const matchBtn = document.querySelector(`.admin-tabs .subtab-btn[data-tab="${tab}"]`);
+        if (matchBtn) matchBtn.classList.add('active');
+      }
       document.getElementById('tab-workspaces').classList.toggle('hidden', tab !== 'workspaces');
+      document.getElementById('tab-vendors').classList.toggle('hidden', tab !== 'vendors');
       document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
+    }
+
+    function onWorkspaceFilterChange() {
+      adminState.wsShowAll = false;
+      renderWorkspaces();
+    }
+
+    function toggleWsShowAll() {
+      adminState.wsShowAll = !adminState.wsShowAll;
+      renderWorkspaces();
+    }
+
+    function filterClientsByVendor(userId) {
+      adminState.filterWoUserId = userId;
+      adminState.wsShowAll = false;
+      document.getElementById('wsSourceFilter').value = 'wo';
+      switchAdminTab('workspaces');
+      renderWorkspaces();
+    }
+
+    function clearVendorFilter() {
+      adminState.filterWoUserId = null;
+      document.getElementById('wsSourceFilter').value = 'all';
+      renderWorkspaces();
+    }
+
+    function getEventStatusMeta(dateStr) {
+      if (!dateStr) {
+        return { status: 'unset', label: 'Belum diatur', cls: 'unset' };
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      const diff = Math.round((target - today) / 86400000);
+
+      if (diff < 0) {
+        return { status: 'past', label: 'Lewat', cls: 'past' };
+      }
+      if (diff === 0) {
+        return { status: 'active', label: 'Hari-H!', cls: 'urgent' };
+      }
+      if (diff <= 14) {
+        return { status: 'active', label: `H-${diff}`, cls: 'urgent' };
+      }
+      if (diff <= 30) {
+        return { status: 'active', label: `H-${diff}`, cls: 'soon' };
+      }
+      return { status: 'active', label: `H-${diff}`, cls: 'upcoming' };
     }
 
     function showDenied(msg) {
@@ -337,9 +788,10 @@
     }
 
     async function loadAdminData() {
-      const [wsRes, memRes, txRes, rabRes, clRes, gstRes, venRes, setRes] = await Promise.all([
+      const [wsRes, memRes, woRes, txRes, rabRes, clRes, gstRes, venRes, setRes] = await Promise.all([
         supabaseClient.from('workspaces').select('*').order('created_at', { ascending: false }),
         supabaseClient.from('workspace_members').select('*'),
+        supabaseClient.from('wo_profiles').select('*').order('created_at', { ascending: false }),
         supabaseClient.from('transactions').select('workspace_id, amount'),
         supabaseClient.from('rab_categories').select('workspace_id, estimated_budget'),
         supabaseClient.from('checklists').select('workspace_id, status'),
@@ -350,6 +802,7 @@
 
       adminState.workspaces = wsRes.data || [];
       adminState.members = memRes.data || [];
+      adminState.woProfiles = woRes.data || [];
       adminState.tx = txRes.data || [];
       adminState.rab = rabRes.data || [];
       adminState.checklists = clRes.data || [];
@@ -358,63 +811,122 @@
       adminState.settings = setRes.data || {};
 
       const totalSpent = adminState.tx.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const activeVendors = adminState.woProfiles.filter(v => v.is_active).length;
+      const fromWoCount = adminState.workspaces.filter(w => !!w.wo_owner_id).length;
+      const directCount = adminState.workspaces.length - fromWoCount;
+
       document.getElementById('statWsCount').textContent = adminState.workspaces.length;
+      document.getElementById('statWsBreakdown').textContent = `${fromWoCount} dari WO · ${directCount} tanpa WO`;
+      document.getElementById('statVendorCount').textContent = adminState.woProfiles.length;
+      document.getElementById('statVendorSub').textContent = `${activeVendors} aktif`;
       document.getElementById('statMemberCount').textContent = adminState.members.length;
       document.getElementById('statGlobalSpent').textContent = formatRp(totalSpent);
 
       const isMaint = !!adminState.settings.maintenance_mode;
-      const modeEl = document.getElementById('statSystemMode');
-      modeEl.textContent = isMaint ? 'Maintenance' : 'Online';
-      modeEl.style.color = isMaint ? 'var(--danger)' : 'var(--success)';
-      document.getElementById('statSystemSub').textContent = isMaint ? 'Akses user ditutup' : 'Berjalan normal';
+      const pill = document.getElementById('statSystemPill');
+      pill.classList.toggle('maint', isMaint);
+      document.getElementById('statSystemMode').textContent = isMaint ? 'Maintenance' : 'Online';
 
       // Isi form pengaturan
       document.getElementById('setBrandName').value = adminState.settings.brand_name || 'Anjarghee Invitation';
       document.getElementById('setBrandUrl').value = adminState.settings.brand_url || 'https://anjarghee.invit.id/';
       document.getElementById('setDanaNumber').value = adminState.settings.dana_number || '082314645425';
       document.getElementById('setDanaName').value = adminState.settings.dana_name || 'Anjarghee Invitation';
+      document.getElementById('setDefaultVendorQuota').value = adminState.settings.default_vendor_quota ?? 10;
       document.getElementById('setDonationMsg').value = adminState.settings.donation_message || '';
       document.getElementById('setAnnouncement').value = adminState.settings.announcement_text || '';
       document.getElementById('setMaintenanceMode').checked = isMaint;
       document.getElementById('setMaintenanceMsg').value = adminState.settings.maintenance_message || '';
 
       renderWorkspaces();
+      renderVendors();
+    }
+
+    function getWoMap() {
+      return Object.fromEntries(
+        adminState.woProfiles.map(p => [p.user_id, p.business_name || 'Mitra WO'])
+      );
     }
 
     function renderWorkspaces() {
       const q = (document.getElementById('wsSearchInput').value || '').toLowerCase().trim();
-      const filtered = adminState.workspaces.filter(w =>
-        (w.couple_name || '').toLowerCase().includes(q) ||
-        (w.invite_code || '').toLowerCase().includes(q)
-      );
+      const srcFilter = document.getElementById('wsSourceFilter').value || 'all';
+      const statusFilter = document.getElementById('wsStatusFilter').value || 'all';
+      const woMap = getWoMap();
+
+      const filterBar = document.getElementById('woFilterBar');
+      if (adminState.filterWoUserId) {
+        document.getElementById('woFilterName').textContent = woMap[adminState.filterWoUserId] || 'Mitra WO';
+        filterBar.classList.remove('hidden');
+      } else {
+        filterBar.classList.add('hidden');
+      }
+
+      const filtered = adminState.workspaces.filter(w => {
+        const woName = w.wo_owner_id ? (woMap[w.wo_owner_id] || '') : '';
+        const matchQuery =
+          (w.couple_name || '').toLowerCase().includes(q) ||
+          (w.invite_code || '').toLowerCase().includes(q) ||
+          woName.toLowerCase().includes(q);
+        if (!matchQuery) return false;
+
+        if (adminState.filterWoUserId && w.wo_owner_id !== adminState.filterWoUserId) {
+          return false;
+        }
+
+        if (srcFilter === 'wo' && !w.wo_owner_id) return false;
+        if (srcFilter === 'direct' && !!w.wo_owner_id) return false;
+
+        if (statusFilter !== 'all') {
+          const ev = getEventStatusMeta(w.wedding_date);
+          if (ev.status !== statusFilter) return false;
+        }
+
+        return true;
+      });
+
+      const listEl = document.getElementById('workspaceList');
+      const moreEl = document.getElementById('workspaceMoreWrap');
 
       if (!filtered.length) {
-        document.getElementById('workspaceList').innerHTML = '<div class="empty-state">Tidak ada workspace ditemukan.</div>';
+        listEl.innerHTML = '<div class="empty-state">Tidak ada workspace ditemukan.</div>';
+        moreEl.classList.add('hidden');
         return;
       }
 
-      document.getElementById('workspaceList').innerHTML = filtered.map(ws => {
+      const visible = adminState.wsShowAll ? filtered : filtered.slice(0, WS_INITIAL_LIMIT);
+
+      listEl.innerHTML = visible.map(ws => {
         const mems = adminState.members.filter(m => m.workspace_id === ws.id);
         const spent = adminState.tx.filter(t => t.workspace_id === ws.id).reduce((s, t) => s + Number(t.amount || 0), 0);
         const wDate = ws.wedding_date
           ? new Date(ws.wedding_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
           : '-';
+        const ev = getEventStatusMeta(ws.wedding_date);
+        const woName = ws.wo_owner_id ? (woMap[ws.wo_owner_id] || 'Mitra WO') : null;
+        const sourceBadge = woName
+          ? `<span class="badge-source wo">WO: ${esc(woName)}</span>`
+          : `<span class="badge-source direct">Tanpa WO</span>`;
 
         return `
-          <div class="list-item">
-            <div class="list-main">
-              <div class="list-title">
-                ${esc(ws.couple_name)}
-                <span class="chip chip-gold" style="font-family:monospace;">${esc(ws.invite_code)}</span>
+          <div class="item-row">
+            <div class="item-main">
+              <div class="item-title">
+                <span>${esc(ws.couple_name)}</span>
+                <span class="chip chip-gold" style="font-family:monospace;font-size:11.5px;white-space:nowrap;">${esc(ws.invite_code)}</span>
               </div>
-              <div class="list-meta">
-                Acara: <strong>${wDate}</strong> &middot;
-                Anggota: <strong>${mems.length}</strong> &middot;
-                Target: ${formatRp(ws.target_budget)} &middot;
-                Realisasi: <strong>${formatRp(spent)}</strong>
+              <div class="item-badges">
+                ${sourceBadge}
+                <span class="cd-tag ${ev.cls}">${ev.label}</span>
+              </div>
+              <div class="item-meta">
+                <span>Acara: <strong>${wDate}</strong></span>
+                <span>Anggota: <strong>${mems.length}</strong></span>
+                <span>Target: ${formatRp(ws.target_budget)}</span>
+                <span>Realisasi: <strong>${formatRp(spent)}</strong></span>
               </div>
             </div>
-            <div class="list-actions">
+            <div class="item-actions">
               <button class="btn btn-outline btn-sm" onclick="copyCode('${esc(ws.invite_code)}')">Salin Kode</button>
               <button class="btn btn-primary btn-sm" onclick="openDetail('${ws.id}')">Detail</button>
               <a class="btn btn-gold btn-sm" style="text-decoration:none;" href="index.html?ws_id=${ws.id}">Bantu Edit</a>
@@ -423,15 +935,108 @@
           </div>
         `;
       }).join('');
+
+      if (filtered.length > WS_INITIAL_LIMIT) {
+        moreEl.classList.remove('hidden');
+        moreEl.innerHTML = `<button type="button" class="btn btn-outline btn-sm" onclick="toggleWsShowAll()">${adminState.wsShowAll ? 'Tampilkan Ringkas' : `Lihat Semua (${filtered.length})`}</button>`;
+      } else {
+        moreEl.classList.add('hidden');
+      }
+    }
+
+    function renderVendors() {
+      const q = (document.getElementById('vendorSearchInput').value || '').toLowerCase().trim();
+      const filtered = adminState.woProfiles.filter(v =>
+        (v.business_name || '').toLowerCase().includes(q) ||
+        (v.email || '').toLowerCase().includes(q) ||
+        (v.whatsapp || '').toLowerCase().includes(q) ||
+        (v.vendor_category || '').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        document.getElementById('vendorList').innerHTML = '<div class="empty-state">Belum ada mitra vendor terdaftar.</div>';
+        return;
+      }
+
+      document.getElementById('vendorList').innerHTML = filtered.map(v => {
+        const usedCount = adminState.workspaces.filter(w => w.wo_owner_id === v.user_id).length;
+        const maxQuota = Number(v.max_workspaces ?? 10);
+        const waClean = String(v.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
+
+        return `
+          <div class="item-row">
+            <div class="item-main">
+              <div class="item-title">
+                <span>${esc(v.business_name || 'Vendor Tanpa Nama')}</span>
+                ${v.vendor_category ? `<span class="status-tag cat">${esc(v.vendor_category)}</span>` : ''}
+                <span class="status-tag ${v.is_active ? 'active' : 'inactive'}">${v.is_active ? 'Aktif' : 'Nonaktif'}</span>
+              </div>
+              <div class="item-meta">
+                <span>Email: <strong>${esc(v.email || '-')}</strong></span>
+                <span>WA: <strong>${esc(v.whatsapp || '-')}</strong></span>
+                <span>Klien dibuat: <strong>${usedCount} / ${maxQuota}</strong></span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="filterClientsByVendor('${esc(v.user_id)}')">Lihat Klien (${usedCount})</button>
+              <div class="quota-control">
+                <label for="quota-${esc(v.user_id)}">Kuota</label>
+                <input class="quota-input" type="number" min="1" max="1000" id="quota-${esc(v.user_id)}" value="${maxQuota}" />
+                <button type="button" class="btn btn-primary btn-sm" style="padding:5px 10px;" onclick="updateVendorQuota('${esc(v.user_id)}', '${esc(v.business_name || 'Vendor')}')">Simpan</button>
+              </div>
+              ${waClean ? `<a class="btn btn-outline btn-sm" style="text-decoration:none;" href="https://wa.me/${waClean}" target="_blank" rel="noopener">WA</a>` : ''}
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleVendorActive('${esc(v.user_id)}', ${!v.is_active}, '${esc(v.business_name || 'Vendor')}')">${v.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateVendorQuota(userId, name) {
+      const inp = document.getElementById(`quota-${userId}`);
+      const newQuota = Math.max(1, parseInt(inp.value, 10) || 1);
+      const { error } = await supabaseClient
+        .from('wo_profiles')
+        .update({ max_workspaces: newQuota })
+        .eq('user_id', userId);
+
+      if (error) {
+        showToast('Gagal ubah kuota: ' + error.message, 'error');
+        return;
+      }
+      showToast(`Kuota "${name}" diubah menjadi ${newQuota} klien.`);
+      await loadAdminData();
+    }
+
+    async function toggleVendorActive(userId, nextActive, name) {
+      const { error } = await supabaseClient
+        .from('wo_profiles')
+        .update({ is_active: nextActive })
+        .eq('user_id', userId);
+
+      if (error) {
+        showToast('Gagal ubah status vendor: ' + error.message, 'error');
+        return;
+      }
+      showToast(`Akun "${name}" ${nextActive ? 'diaktifkan' : 'dinonaktifkan'}.`);
+      await loadAdminData();
     }
 
     function copyCode(code) {
-      navigator.clipboard.writeText(code).then(() => alert(`Kode ${code} disalin!`));
+      navigator.clipboard.writeText(code)
+        .then(() => showToast(`Kode ${code} disalin!`))
+        .catch(() => showToast('Gagal menyalin kode', 'error'));
     }
 
     function openDetail(wsId) {
       const ws = adminState.workspaces.find(w => w.id === wsId);
       if (!ws) return;
+      const woMap = getWoMap();
+      const woName = ws.wo_owner_id ? (woMap[ws.wo_owner_id] || 'Mitra WO') : null;
+      const sourceText = woName
+        ? `WO: <strong>${esc(woName)}</strong> &middot; Tabungan: <strong>${ws.hide_savings_from_wo ? 'Disembunyikan dari WO' : 'Terbuka untuk WO'}</strong>`
+        : 'Sumber: <strong>Tanpa WO</strong>';
+
       const mems = adminState.members.filter(m => m.workspace_id === wsId);
       const rab = adminState.rab.filter(r => r.workspace_id === wsId).reduce((s, r) => s + Number(r.estimated_budget || 0), 0);
       const spent = adminState.tx.filter(t => t.workspace_id === wsId).reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -443,9 +1048,10 @@
 
       document.getElementById('detailTitle').textContent = ws.couple_name;
       document.getElementById('detailBody').innerHTML = `
-        <div class="list-meta" style="margin-bottom:10px;">
+        <div class="list-meta" style="margin-bottom:10px;line-height:1.6;">
           Kode: <strong>${esc(ws.invite_code)}</strong> &middot;
-          Dibuat: ${new Date(ws.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+          Dibuat: ${new Date(ws.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}<br/>
+          ${sourceText}
         </div>
         <div class="detail-grid">
           <div class="detail-box"><div class="lbl">Target Budget</div><div class="val">${formatRp(ws.target_budget)}</div></div>
@@ -542,7 +1148,7 @@
         if (error) throw error;
 
         closeMoveWsModal();
-        alert('Akun berhasil dipindahkan! Minta pengguna melakukan refresh pada aplikasinya.');
+        showToast('Akun berhasil dipindahkan!');
         await loadAdminData();
       } catch (err) {
         alertBox.innerHTML = `<div class="alert alert-error" style="margin-bottom:10px;">Gagal memindahkan akun: ${esc(err.message || err)}</div>`;
@@ -556,9 +1162,10 @@
       if (!confirm(`Yakin ingin menghapus workspace "${name}" beserta seluruh datanya secara permanen?`)) return;
       const { error } = await supabaseClient.from('workspaces').delete().eq('id', wsId);
       if (error) {
-        alert('Gagal menghapus: ' + error.message);
+        showToast('Gagal menghapus: ' + error.message, 'error');
         return;
       }
+      showToast(`Workspace "${name}" dihapus.`);
       await loadAdminData();
     }
 
@@ -573,6 +1180,7 @@
         brand_url: document.getElementById('setBrandUrl').value.trim(),
         dana_number: document.getElementById('setDanaNumber').value.trim(),
         dana_name: document.getElementById('setDanaName').value.trim(),
+        default_vendor_quota: Math.max(1, parseInt(document.getElementById('setDefaultVendorQuota').value, 10) || 10),
         donation_message: document.getElementById('setDonationMsg').value.trim(),
         announcement_text: document.getElementById('setAnnouncement').value.trim(),
         maintenance_mode: document.getElementById('setMaintenanceMode').checked,
@@ -586,6 +1194,7 @@
         document.getElementById('settingsAlert').innerHTML = `<div class="alert alert-error">Gagal menyimpan: ${esc(error.message)}</div>`;
       } else {
         document.getElementById('settingsAlert').innerHTML = `<div class="alert alert-success">Pengaturan global berhasil disimpan dan langsung aktif di aplikasi!</div>`;
+        showToast('Pengaturan global disimpan!');
         await loadAdminData();
       }
     }
