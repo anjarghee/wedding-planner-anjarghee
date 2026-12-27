@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Info Acara — Anjarghee Invitation</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main class="app-shell" style="margin:0 auto;max-width:760px;padding:16px" id="isi"><div class="empty-state">Memuat...</div></main>
+  <script src="config.js"></script>
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const card = (title, rows, render) => `<div class="card"><div class="card-title">${title}</div>${rows.map(r => `<div class="log-item">${render(r.map(esc))}</div>`).join('') || '<div class="empty-state">Belum ada data.</div>'}</div>`;
+    async function muat() {
+      const el = document.getElementById('isi');
+      const { data: d, error } = await supabaseClient.rpc('get_share_view', { p_token: location.hash.slice(1) });
+      if (error || !d) { el.innerHTML = '<div class="card empty-state">Link tidak berlaku atau gagal dimuat. Minta link terbaru dari pengantin.</div>'; return; }
+      const tgl = d.date ? new Date(d.date + 'T00:00:00').toLocaleDateString('id-ID', { dateStyle: 'full' }) : '';
+      el.innerHTML = `<div class="hero-card"><div class="hero-couple serif">${esc(d.couple)}</div><div>${tgl}</div><div>Estimasi ${Number(d.porsi)} porsi</div></div>`
+        + card('Susunan acara', d.rundown, ([jam, kegiatan, pic, lokasi]) => `<div><strong>${jam} ${kegiatan}</strong><br>${pic || '-'} · ${lokasi || '-'}</div>`)
+        + card('Vendor', d.vendor, ([nama, kat, st, wa]) => `<div><strong>${nama}</strong><br>${kat} · ${st}</div>${wa ? `<a class="btn-edit-sm" target="_blank" rel="noopener" href="https://wa.me/${wa.replace(/\D/g,'').replace(/^0/,'62')}">WA</a>` : ''}`)
+        + card('Tugas persiapan', d.tugas, ([judul, fase, pic, st]) => `<div><strong>${judul}</strong><br>${fase} · ${pic}</div><span class="chip">${st}</span>`)
+        + card('Seragam', d.seragam, ([kel, warna]) => `<div><strong>${kel}</strong></div><span>${warna || '-'}</span>`);
+    }
+    addEventListener('hashchange', muat);
+    muat();
+  </script>
+</body>
+</html>

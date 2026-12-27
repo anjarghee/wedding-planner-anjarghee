@@ -1,0 +1,499 @@
+// Akses WO & privasi. Dipakai index.html, wo.html, dan admin.html.
+(() => {
+  const el = (html) => { const d = document.createElement('div'); d.className = 'card'; d.style.marginBottom = '16px'; d.innerHTML = html; return d; };
+  const clean = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const db = supabaseClient;
+  const fail = (error) => error && alert('Gagal: ' + error.message);
+
+  // APLIKASI KLIEN (index.html)
+  if (document.getElementById('profile-akun')) {
+    const card = el('<div class="card-title">Akses Wedding Organizer</div><div></div>');
+    document.getElementById('profile-akun').prepend(card);
+    const note = el('Transaksi dan RAB disembunyikan oleh klien, sehingga angkanya tampil Rp0.');
+    note.classList.add('hidden');
+    document.querySelector('#page-dashboard .stats-grid').before(note);
+    let rows = [];
+    async function load() {
+      const vendor = state.member?.role === 'VENDOR';
+      const { data } = await db.from('wo_access').select('*').eq('workspace_id', state.workspace.id);
+      rows = data || [];
+      card.classList.toggle('hidden', vendor);
+      const mine = vendor && rows.find(r => r.wo_user_id === state.user.id);
+      note.classList.toggle('hidden', !mine?.hide_money);
+      if (mine?.hide_savings || (vendor && state.settings.force_hide_savings)) document.querySelector(`[onclick="switchSubtab('finance', 'savings', this)"]`)?.classList.add('hidden');
+      const box = (r, key, label) => `<label style="display:block"><input type="checkbox" data-id="${r.id}" data-key="${key}" ${r[key] ? 'checked' : ''}> ${label}</label>`;
+      card.lastElementChild.innerHTML = rows.map(r => `<div class="log-item"><div><strong>${clean(r.wo_name)}</strong> <span class="chip">${{ pending: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak' }[r.status]}</span>${box(r, 'hide_savings', 'Sembunyikan tabungan')}${box(r, 'hide_money', 'Sembunyikan transaksi & RAB')}</div><div class="td-actions">${r.status !== 'approved' ? `<button type="button" class="btn-edit-sm" data-id="${r.id}" data-set="approved">Setujui</button>` : ''}${r.status !== 'rejected' ? `<button type="button" class="btn-danger-ghost" data-id="${r.id}" data-set="rejected">${r.status === 'approved' ? 'Cabut' : 'Tolak'}</button>` : ''}</div></div>`).join('') || '<div class="empty-state">Belum ada permintaan dari WO.</div>';
+    }
+    const save = async (id, patch) => { fail((await db.from('wo_access').update(patch).eq('id', id)).error); await load(); };
+    card.onclick = e => { const b = e.target.closest('[data-set]'); if (b) save(b.dataset.id, { status: b.dataset.set }); };
+    card.onchange = e => save(e.target.dataset.id, { [e.target.dataset.key]: e.target.checked });
+    const refresh = window.refreshAllData;
+    window.refreshAllData = async () => { await refresh(); await load(); };
+  }
+
+  // PANEL WO (wo.html)
+  if (document.getElementById('tab-clients')) {
+    const card = el('<div class="card-title">Hubungkan klien yang sudah punya akun</div><div class="header-tools" style="margin-top:10px"><input class="form-input ws-search" placeholder="Kode pasangan" aria-label="Kode pasangan"><button type="button" class="btn btn-primary btn-sm">Kirim permintaan</button></div><p class="list-meta" style="margin-top:8px">Klien muncul di daftar setelah menyetujui. Muat ulang halaman untuk memeriksa.</p>');
+    document.getElementById('tab-clients').prepend(card);
+    const input = card.querySelector('input');
+    card.querySelector('button').onclick = async () => {
+      if (!input.value.trim()) return;
+      const { data, error } = await db.rpc('request_wo_access', { p_code: input.value });
+      if (error) return fail(error);
+      showToast(data); input.value = '';
+    };
+    const open = window.openDetail;
+    window.openDetail = async (id) => {
+      open(id);
+      const box = el('<div class="form-label">Catatan internal WO (tidak terlihat klien)</div><textarea class="form-input" rows="3" disabled></textarea><button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" disabled>Simpan catatan</button>');
+      document.getElementById('detailBody').appendChild(box);
+      const area = box.querySelector('textarea'), btn = box.querySelector('button');
+      const { data, error } = await db.from('wo_notes').select('note').eq('workspace_id', id).eq('wo_user_id', woState.user.id).maybeSingle();
+      if (error) return fail(error);
+      area.value = data?.note || ''; area.disabled = btn.disabled = false;
+      btn.onclick = async () => {
+        const res = await db.from('wo_notes').upsert({ workspace_id: id, wo_user_id: woState.user.id, note: area.value });
+        res.error ? fail(res.error) : showToast('Catatan disimpan.');
+      };
+    };
+  }
+
+  // PANEL SUPERADMIN (admin.html)
+  const adminLink = document.querySelector('a[href="wo.html"]');
+  if (adminLink && !document.getElementById('profile-akun')) {
+    const card = el('<div class="card-title">Privasi global</div><label><input type="checkbox"> Sembunyikan catatan tabungan dari semua WO</label>');
+    adminLink.closest('header, .topbar').after(card);
+    const check = card.querySelector('input');
+    db.from('app_settings').select('force_hide_savings').eq('id', 1).maybeSingle().then(({ data }) => check.checked = !!data?.force_hide_savings);
+    check.onchange = async () => {
+      const { error } = await db.from('app_settings').update({ force_hide_savings: check.checked }).eq('id', 1);
+      if (error) { check.checked = !check.checked; fail(error); }
+    };
+  }
+})();
+
+// Kartu "Mulai dari sini" dan pelengkapan profil vendor
+(() => {
+  const make = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
+
+  // 1. index.html: kartu langkah awal
+  if (document.getElementById('profile-akun')) {
+    const card = make('card hidden', '');
+    document.querySelector('#page-dashboard .stats-grid').before(card);
+    const hideKey = () => 'mulai-tutup-' + state.workspace.id;
+    let steps = [];
+    async function render() {
+      let closed = false;
+      try { closed = !!localStorage.getItem(hideKey()); } catch {}
+      if (closed || state.member?.role === 'VENDOR') return card.classList.add('hidden');
+      const { count } = await supabaseClient.from('workspace_members').select('*', { count: 'exact', head: true }).eq('workspace_id', state.workspace.id);
+      steps = [
+        ['Bagikan kode ke pasangan', count >= 2, 'Salin kode', () => copyText(state.workspace.invite_code, 'Kode pasangan disalin')],
+        ['Isi tanggal acara dan target budget', !!state.workspace.wedding_date && Number(state.workspace.target_budget) > 0, 'Buka Profil', () => showPage('profile')],
+        ['Isi pos RAB', state.rab.length > 0, 'Buka Keuangan', () => showPage('finance')],
+        ['Tambah atau impor tamu', state.guests.length > 0, 'Buka Tamu', () => showPage('guests')],
+        ['Tambah vendor', state.vendors.length > 0, 'Buka Vendor', () => showPage('vendor')]
+      ];
+      const done = steps.filter(s => s[1]).length;
+      card.classList.toggle('hidden', done === steps.length);
+      card.innerHTML = `<div class="card-header"><div class="card-title">Mulai dari sini · ${done}/${steps.length}</div><button type="button" class="btn btn-outline btn-sm" data-close>Sembunyikan</button></div><div class="progress-track"><div class="progress-fill" style="width:${done / steps.length * 100}%"></div></div>` +
+        steps.map(([text, ok, action], i) => `<div class="log-item" style="align-items:center"><span style="${ok ? 'text-decoration:line-through;opacity:.55' : 'font-weight:600'}">${ok ? '✓' : i + 1 + '.'} ${text}</span>${ok ? '' : `<button type="button" class="btn-edit-sm" data-step="${i}">${action}</button>`}</div>`).join('');
+    }
+    card.onclick = e => {
+      if (e.target.closest('[data-close]')) {
+        try { localStorage.setItem(hideKey(), '1'); } catch {}
+        card.classList.add('hidden');
+      }
+      const b = e.target.closest('[data-step]');
+      if (b) steps[b.dataset.step][3]();
+    };
+    const refresh = window.refreshAllData;
+    window.refreshAllData = async () => { await refresh(); await render(); };
+  }
+
+  // 2. wo.html: akun sudah terverifikasi tetapi profil vendor belum ada
+  if (document.getElementById('deniedView')?.querySelector('#deniedMsg') && typeof woState !== 'undefined') {
+    const denied = window.showDenied;
+    window.showDenied = (msg) => {
+      denied(msg);
+      if (!woState.user || woState.profile) return;
+      document.getElementById('deniedMsg').textContent = `Lengkapi profil usaha untuk ${woState.user.email}. Isi hanya jika Anda vendor/WO, karena akun vendor tidak bisa bergabung sebagai calon pengantin.`;
+      const form = document.createElement('form');
+      form.style.cssText = 'text-align:left;margin-bottom:12px';
+      const normalizeWa = (raw) => { let d = String(raw ?? '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; else if (!d.startsWith('62')) d = '62' + d; return '+' + d; };
+      form.innerHTML = '<div class="form-group"><label class="form-label">Nama usaha / brand</label><input class="form-input" name="business_name" required></div><div class="form-group"><label class="form-label">Nomor WhatsApp</label><input class="form-input" name="whatsapp" type="tel" placeholder="+6282314xxxxxx" required></div><button class="btn btn-primary">Simpan dan masuk panel</button>';
+      const waInput = form.querySelector('[name="whatsapp"]');
+      if (waInput) waInput.addEventListener('blur', () => { waInput.value = normalizeWa(waInput.value); });
+      document.getElementById('deniedMsg').after(form);
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector('button');
+        btn.disabled = true;
+        const v = Object.fromEntries(new FormData(form));
+        const { error } = await supabaseClient.from('wo_profiles').insert({ user_id: woState.user.id, business_name: v.business_name.trim(), whatsapp: normalizeWa(v.whatsapp), max_workspaces: 10, is_active: true });
+        if (error) { btn.disabled = false; return alert('Gagal menyimpan: ' + error.message); }
+        location.reload();
+      };
+    };
+  }
+})();
+
+// Panel WO: template checklist/rundown dan laporan PDF
+(() => {
+  if (typeof woState === 'undefined') return;
+  const db = supabaseClient;
+  const fail = (e) => showToast('Gagal: ' + e.message, true);
+  const label = { checklists: 'Checklist', rundown: 'Rundown' };
+  const ambil = (tabel, ws) => db.from(tabel).select('*').eq('workspace_id', ws);
+  const kunci = (kind, x) => String(kind === 'checklists' ? x.title : `${String(x.start_time).slice(0, 5)}|${x.activity}`).toLowerCase();
+
+  const open = window.openDetail;
+  window.openDetail = async (id) => {
+    await open(id);
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.innerHTML = '<div class="form-label">Template</div><select class="form-select" aria-label="Pilih template"></select><div class="header-tools" style="margin:8px 0"><button type="button" class="btn btn-primary btn-sm" data-a="pasang">Pasang ke klien ini</button><button type="button" class="btn-danger-ghost" data-a="hapus">Hapus template</button></div><div class="header-tools"><button type="button" class="btn btn-outline btn-sm" data-a="checklists">Simpan checklist jadi template</button><button type="button" class="btn btn-outline btn-sm" data-a="rundown">Simpan rundown jadi template</button></div><button type="button" class="btn btn-gold btn-sm" data-a="pdf" style="margin-top:12px">Laporan PDF</button>';
+    document.getElementById('detailBody').appendChild(box);
+    const select = box.querySelector('select');
+    let list = [];
+    async function muat() {
+      const { data, error } = await db.from('wo_templates').select('*').order('name');
+      if (error) return fail(error);
+      list = data;
+      select.innerHTML = list.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (${label[t.kind]}, ${t.items.length})</option>`).join('') || '<option value="">Belum ada template</option>';
+    }
+
+    box.onclick = async (e) => {
+      const b = e.target.closest('[data-a]');
+      if (!b) return;
+      const a = b.dataset.a, t = list.find(x => x.id === select.value);
+      if (a === 'pdf') return laporan(id);
+      b.disabled = true;
+      try {
+        if (label[a]) {
+          const { data, error } = await ambil(a, id);
+          if (error) return fail(error);
+          const rows = data.filter(r => a !== 'checklists' || r.module === 'Persiapan');
+          if (!rows.length) return showToast(`${label[a]} klien ini masih kosong.`, true);
+          const name = prompt('Nama template:');
+          if (!name?.trim()) return;
+          const items = rows.map(({ id, workspace_id, created_at, updated_at, created_by, due_date, status, ...rest }) => rest);
+          const res = await db.from('wo_templates').insert({ name: name.trim(), kind: a, items });
+          if (res.error) return fail(res.error);
+          showToast('Template disimpan.');
+          await muat();
+        } else if (t && a === 'hapus') {
+          if (!confirm(`Hapus template "${t.name}"?`)) return;
+          const res = await db.from('wo_templates').delete().eq('id', t.id);
+          if (res.error) return fail(res.error);
+          await muat();
+        } else if (t && a === 'pasang') {
+          const { data, error } = await ambil(t.kind, id);
+          if (error) return fail(error);
+          const ada = new Set(data.map(x => kunci(t.kind, x)));
+          const rows = t.items.filter(x => !ada.has(kunci(t.kind, x))).map(x => ({ ...x, workspace_id: id, ...(t.kind === 'checklists' ? { status: 'Belum' } : {}) }));
+          if (!rows.length) return showToast('Semua isi template sudah ada di klien ini.');
+          if (!confirm(`Tambahkan ${rows.length} data ke klien ini?`)) return;
+          const res = await db.from(t.kind).insert(rows);
+          if (res.error) return fail(res.error);
+          await loadWoData();
+          showToast(`${rows.length} data ditambahkan.`);
+        }
+      } finally { b.disabled = false; }
+    };
+    await muat();
+  };
+
+  async function laporan(id) {
+    const ws = woState.workspaces.find(w => w.id === id);
+    const uang = confirm('Sertakan nominal pembayaran?\nOK = dengan nominal, Batal = tanpa nominal.');
+    const win = window.open('', '_blank');
+    if (!win) return showToast('Izinkan pop-up untuk membuat laporan.', true);
+    win.document.write('Menyiapkan laporan...');
+    const res = await Promise.all(['checklists', 'rundown', 'vendors', 'guests', 'transactions'].map(t => ambil(t, id)));
+    const error = res.find(r => r.error)?.error;
+    if (error) { win.close(); return fail(error); }
+    const [cl, run, ven, gst, tx] = res.map(r => r.data);
+    const table = (judul, head, rows) => `<h2>${judul}</h2>` + (rows.length ? `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c || '-')}</td>`).join('')}</tr>`).join('')}</table>` : '<p>Belum ada data.</p>');
+    run.sort((a, b) => String(a.start_time).localeCompare(String(b.start_time)));
+    const tgl = ws.wedding_date ? new Date(ws.wedding_date + 'T00:00:00').toLocaleDateString('id-ID', { dateStyle: 'full' }) : '-';
+    win.document.open();
+    win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Laporan ${esc(ws.couple_name)}</title><style>body{font:12px/1.5 sans-serif;color:#222;margin:24px}h1,h2{color:#173a32}h2{margin-top:22px;font-size:15px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:5px 7px;text-align:left;vertical-align:top}th{background:#173a32;color:#fff}tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:14mm}</style></head><body><h1>${esc(ws.couple_name)}</h1><p>${esc(tgl)}<br>Disusun oleh ${esc(woState.profile.business_name)}<br>${gst.length} undangan, ${gst.reduce((s, g) => s + Number(g.pax_estimate || 0), 0)} orang · Tugas selesai ${cl.filter(c => c.status === 'Selesai').length}/${cl.length}</p>`
+      + table('Susunan acara', ['Waktu', 'Kegiatan', 'PIC', 'Lokasi'], run.map(r => [`${String(r.start_time || '').slice(0, 5)}–${String(r.end_time || '').slice(0, 5)}`, r.activity, r.pic_name, r.location]))
+      + table('Vendor', ['Nama', 'Kategori', 'Status'], ven.map(v => [v.name, v.category_name, v.status]))
+      + table('Checklist', ['Tugas', 'PIC', 'Status'], cl.map(c => [c.title, c.pic, c.status]))
+      + (uang ? table('Pembayaran tercatat', ['Judul', 'Tanggal', 'Nominal'], tx.map(x => [x.title, x.paid_at, formatRp(x.amount)])) + `<p><strong>Total: ${formatRp(tx.reduce((s, x) => s + Number(x.amount || 0), 0))}</strong></p>` : '')
+      + '</body></html>');
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 300);
+  }
+})();
+
+// Panel WO: tugas tim hari-H dan perapian tampilan
+(() => {
+  if (typeof woState === 'undefined') return;
+  const db = supabaseClient;
+  const fail = (e) => showToast('Gagal: ' + e.message, true);
+
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+#tab-clients>.card{margin-bottom:16px}
+#tab-clients .card-header{flex-direction:column;align-items:stretch}
+#tab-clients .card-header .header-tools{display:grid;grid-template-columns:170px 1fr auto;gap:8px;width:100%}
+#tab-clients .header-tools .form-input{max-width:none;width:100%;margin:0}
+#detailModal .modal-card{max-width:640px;max-height:90vh;overflow-y:auto}
+#detailBody .card{padding:16px;margin:12px 0 0;box-shadow:none}
+#detailBody summary{cursor:pointer;font-weight:700;color:var(--emerald)}
+.nt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border);font-size:13px}
+.nt .chip{flex:none;min-width:76px;text-align:center}
+.tm{display:grid;grid-template-columns:1fr 2fr 110px auto;gap:6px;margin:10px 0}
+@media(max-width:640px){#tab-clients .card-header .header-tools,.tm{grid-template-columns:1fr}}
+` }));
+
+  // Tombol pintas tugas & catatan di hitungan mundur
+  const countdown = window.renderCountdownSection;
+  window.renderCountdownSection = () => {
+    countdown();
+    document.querySelectorAll('#countdownAllList .cd-item-right a[href*="ws_id="]').forEach(link => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-primary btn-sm', textContent: 'Tugas & Catatan' });
+      b.onclick = () => openDetail(new URL(link.href).searchParams.get('ws_id'));
+      link.before(b);
+    });
+  };
+  const clients = window.renderClients;
+  window.renderClients = () => {
+    clients();
+    if (!woState.workspaces.length) document.getElementById('clientList').innerHTML = '<div class="empty-state">Belum ada klien. Buat klien baru atau hubungkan lewat kode pasangan.</div>';
+  };
+
+  // TUGAS TIM HARI-H
+  const open = window.openDetail;
+  window.openDetail = async (id) => {
+    await open(id);
+    const box = document.createElement('details');
+    box.className = 'card';
+    box.innerHTML = '<summary>Tugas tim hari-H</summary><form class="tm"><input class="form-input" name="member" placeholder="Nama anggota" required><input class="form-input" name="task" placeholder="Tugas" required><input class="form-input" type="time" name="at_time" aria-label="Jam"><button class="btn btn-primary btn-sm">Tambah</button></form><div></div><button type="button" class="btn btn-outline btn-sm" data-salin style="margin-top:8px">Salin untuk WhatsApp</button>';
+    document.getElementById('detailBody').appendChild(box);
+    const form = box.querySelector('form'), list = form.nextElementSibling;
+    let tugas = [];
+    async function muat() {
+      const { data, error } = await db.from('wo_tasks').select('*').eq('workspace_id', id).order('at_time');
+      if (error) return fail(error);
+      tugas = data;
+      list.innerHTML = tugas.map(t => `<div class="nt"><input type="checkbox" data-id="${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="Selesai"><span style="flex:1;${t.done ? 'text-decoration:line-through;opacity:.6' : ''}"><strong>${esc(String(t.at_time || '').slice(0, 5))} ${esc(t.member)}</strong><br>${esc(t.task)}</span><button type="button" class="btn-danger-ghost" data-hapus="${esc(t.id)}">Hapus</button></div>`).join('') || '<div class="empty-state">Belum ada tugas.</div>';
+    }
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(form));
+      const { error } = await db.from('wo_tasks').insert({ ...v, at_time: v.at_time || null, workspace_id: id });
+      if (error) return fail(error);
+      form.reset(); await muat();
+    };
+    box.onchange = async (e) => {
+      if (!e.target.dataset.id) return;
+      const { error } = await db.from('wo_tasks').update({ done: e.target.checked }).eq('id', e.target.dataset.id);
+      if (error) fail(error);
+      await muat();
+    };
+    box.onclick = async (e) => {
+      const h = e.target.closest('[data-hapus]');
+      if (h && confirm('Hapus tugas ini?')) {
+        const { error } = await db.from('wo_tasks').delete().eq('id', h.dataset.hapus);
+        if (error) fail(error);
+        await muat();
+      }
+      if (e.target.closest('[data-salin]')) {
+        const teks = 'Tugas tim hari-H\n' + tugas.map(t => `- ${String(t.at_time || '').slice(0, 5)} ${t.member}: ${t.task}`).join('\n');
+        navigator.clipboard.writeText(teks).then(() => showToast('Daftar tugas disalin.'), () => showToast('Gagal menyalin.', true));
+      }
+    };
+    await muat();
+  };
+})();
+
+// Panel WO: Bantuan & Request Fitur
+(() => {
+  if (typeof woState === 'undefined') return;
+  const make = (tag, cls, html) => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
+  const pilihan = [
+    ['Tanya Cara Pakai', 'Kelola klien, permintaan akses, template, tugas tim, atau laporan.', 'saya ingin bertanya cara pakai panel WO'],
+    ['Laporkan Kendala / Error', 'Sertakan screenshot dan langkah sebelum error muncul.', 'saya ingin melaporkan kendala di panel WO'],
+    ['Tambah Kuota Klien', 'Ajukan penambahan slot jika kuota sudah hampir penuh.', 'saya ingin menambah kuota klien'],
+    ['Request Fitur Baru', 'Saran fitur yang membantu pekerjaan tim WO Anda.', 'saya punya usulan fitur untuk panel WO']
+  ];
+
+  const modal = make('div', 'modal-backdrop hidden', '<div class="modal-card" style="max-width:460px;max-height:90vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="Bantuan"><div class="modal-head"><div class="card-title">Bantuan &amp; Request Fitur</div><button type="button" class="modal-close" aria-label="Tutup">×</button></div><p class="list-meta" style="margin-bottom:12px">Hubungi tim Anjarghee Invitation via WhatsApp:</p>' +
+    pilihan.map(([judul, info], i) => `<a data-i="${i}" target="_blank" rel="noopener" style="display:block;padding:12px 16px;margin-top:8px;border:1px solid var(--border);border-radius:12px;background:#fdfcfa;text-decoration:none"><strong style="color:var(--emerald)">${judul}</strong><br><span class="list-meta">${info}</span></a>`).join('') + '</div>');
+  document.body.appendChild(modal);
+  const tutup = () => modal.classList.add('hidden');
+  modal.onclick = (e) => { if (e.target === modal || e.target.closest('.modal-close')) tutup(); };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
+
+  const card = make('div', 'card', '<div class="card-header"><div><div class="card-title">Bantuan &amp; Request Fitur</div><div class="list-meta">Ada kendala atau ide? Hubungi admin.</div></div><button type="button" class="btn btn-outline btn-sm">Buka Bantuan</button></div>');
+  document.getElementById('wo-profile-akun').lastElementChild.before(card);
+  card.querySelector('button').onclick = () => {
+    const usaha = woState.profile?.business_name || '-';
+    modal.querySelectorAll('a[data-i]').forEach(a => a.href = 'https://wa.me/6282314645425?text=' + encodeURIComponent(`Halo Admin Anjarghee Invitation, ${pilihan[a.dataset.i][2]}.\nUsaha: ${usaha}\nEmail: ${woState.user.email}`));
+    modal.classList.remove('hidden');
+  };
+})();
+
+// Angka ringkasan tidak terpotong di layar sempit
+if (document.getElementById('profile-akun')) document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.stat-value{font-size:clamp(15px,3.8vw,21px);white-space:nowrap}' }));
+
+// Panel superadmin: riwayat perubahan
+(() => {
+  const link = document.querySelector('a[href="wo.html"]');
+  if (!link || document.getElementById('profile-akun')) return;
+  const db = supabaseClient;
+  const clean = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const nama = { workspaces: 'Workspace', workspace_members: 'Anggota', rab_categories: 'RAB', transactions: 'Transaksi', wedding_savings: 'Tabungan', checklists: 'Checklist', seserahan: 'Seserahan', vendors: 'Vendor', guests: 'Tamu', dresscodes: 'Seragam', rundown: 'Rundown', wo_profiles: 'Profil WO', wo_access: 'Akses WO' };
+  const aksi = { INSERT: 'Tambah', UPDATE: 'Ubah', DELETE: 'Hapus' };
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.margin = '16px 0';
+  card.innerHTML = `<div class="card-title">Riwayat Perubahan</div><div class="header-tools" style="margin:10px 0"><select class="form-select" data-f="action" style="width:auto"><option value="">Semua aksi</option>${Object.entries(aksi).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><select class="form-select" data-f="table_name" style="width:auto"><option value="">Semua data</option>${Object.entries(nama).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><button type="button" class="btn btn-primary btn-sm">Muat riwayat</button></div><div></div><button type="button" class="btn btn-outline btn-sm hidden">Muat lebih banyak</button>`;
+  const footer = document.querySelector('.site-footer');
+  footer ? footer.before(card) : link.closest('header').parentElement.append(card);
+  const [show, more] = card.querySelectorAll('button'), list = more.previousElementSibling;
+  let offset = 0;
+  async function load(reset) {
+    if (reset) { offset = 0; list.innerHTML = ''; }
+    let q = db.from('audit_log').select('*').order('id', { ascending: false }).range(offset, offset + 29);
+    card.querySelectorAll('[data-f]').forEach(f => { if (f.value) q = q.eq(f.dataset.f, f.value); });
+    const [{ data, error }, ws] = await Promise.all([q, db.from('workspaces').select('id, couple_name')]);
+    if (error) return alert('Gagal memuat riwayat: ' + error.message);
+    const klien = Object.fromEntries((ws.data || []).map(w => [w.id, w.couple_name]));
+    list.insertAdjacentHTML('beforeend', data.map(r => {
+      const row = r.new_data || r.old_data || {};
+      const judul = row.name || row.title || row.couple_name || row.activity || row.display_name || row.business_name || row.wo_name || row.group_name || '';
+      const beda = r.action === 'UPDATE'
+        ? Object.keys(r.new_data).filter(k => JSON.stringify(r.new_data[k]) !== JSON.stringify(r.old_data[k])).map(k => `${k}: ${JSON.stringify(r.old_data[k])} → ${JSON.stringify(r.new_data[k])}`)
+        : Object.entries(row).map(([k, v]) => `${k}: ${JSON.stringify(v)}`);
+      return `<details style="border-top:1px solid var(--border);padding:8px 0;font-size:13px"><summary><span class="chip ${r.action === 'DELETE' ? 'chip-danger' : ''}">${aksi[r.action]}</span> <strong>${clean(nama[r.table_name])}</strong> ${clean(judul)} · ${clean(klien[r.workspace_id] || (r.workspace_id ? 'Workspace terhapus' : '-'))}<br><span class="list-meta">${clean(r.actor_email || 'sistem')} · ${clean(new Date(r.at).toLocaleString('id-ID'))}</span></summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${clean(beda.join('\n'))}</pre></details>`;
+    }).join('') || (offset ? '' : '<div class="empty-state">Belum ada riwayat.</div>'));
+    offset += data.length;
+    more.classList.toggle('hidden', data.length < 30);
+  }
+  show.onclick = () => load(true);
+  more.onclick = () => load(false);
+})();
+
+// Link lihat saja (satu kartu) dan username akun vendor
+(() => {
+  const make = (html) => Object.assign(document.createElement('div'), { className: 'card', innerHTML: html });
+
+  if (document.getElementById('profile-akun')) {
+    const card = make('<div class="card-title">Link lihat saja untuk keluarga / WO</div><p class="list-meta" style="margin-bottom:12px">Tanpa nominal dan tidak bisa mengubah data. Jika link tersebar ke orang yang salah, matikan lalu bagikan link baru.</p><div class="td-actions" style="flex-wrap:wrap"><button type="button" class="btn btn-primary btn-sm">Salin link</button><button type="button" class="btn-danger-ghost">Matikan link lama</button></div>');
+    document.getElementById('profile-akun').prepend(card);
+    const [salin, ganti] = card.querySelectorAll('button');
+    salin.onclick = () => copyShareLink();
+    ganti.onclick = async () => {
+      if (!confirm('Link lama tidak akan bisa dibuka lagi. Lanjutkan?')) return;
+      const { data, error } = await supabaseClient.rpc('ganti_share_token', { p_ws: state.workspace.id });
+      if (error) return alert('Gagal: ' + error.message);
+      state.workspace.share_token = data;
+      alert('Link lama sudah mati. Tekan "Salin link" untuk membagikan yang baru.');
+    };
+    const refresh = window.refreshAllData;
+    window.refreshAllData = async () => { await refresh(); card.classList.toggle('hidden', state.member?.role === 'VENDOR'); };
+  }
+
+  const panel = document.getElementById('wo-profile-akun');
+  if (!panel) return;
+  const card = make('<div class="card-title">Username Login</div><p class="list-meta" style="margin-bottom:12px">Huruf kecil, angka, titik, garis bawah, atau strip. Minimal 3 karakter. Nama usaha dan nomor WA diubah pada kartu di atas.</p><form><div class="form-group"><input class="form-input" name="u" required pattern="[a-z0-9._\\-]{3,}" aria-label="Username baru" placeholder="Username baru" autocapitalize="none"></div><button class="btn btn-primary">Simpan username</button></form>');
+  panel.firstElementChild.after(card);
+  const form = card.querySelector('form');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const username = form.u.value.trim().toLowerCase();
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    try {
+      const { error } = await supabaseClient.rpc('set_account_username', { p_username: username, p_whatsapp: woState.profile?.whatsapp || null });
+      if (error) return showToast(/already/i.test(error.message) ? 'Username sudah dipakai akun lain.' : 'Gagal: ' + error.message, true);
+      const res = await supabaseClient.auth.updateUser({ data: { username } });
+      if (res.error) return showToast('Gagal: ' + res.error.message, true);
+      showToast('Username disimpan. Coba login dengan username baru.');
+      form.reset();
+    } finally { btn.disabled = false; }
+  };
+})();
+
+// Panel WO: tanggal bergabung dan tampilan kartu / tabel
+(() => {
+  const list = document.getElementById('clientList');
+  if (!list || typeof woState === 'undefined') return;
+  const simpan = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const ambil = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  let mode = ambil('wo-tampilan') || 'card', zoom = Number(ambil('wo-zoom')) || 1, gabung = {};
+
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+.tampil{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:8px 0}
+.tampil .aktif{background:var(--emerald);color:#fff}
+.tbl-klien{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
+.tbl-klien table{width:100%;border-collapse:collapse;font-size:calc(13px * var(--z,1));white-space:nowrap}
+.tbl-klien th,.tbl-klien td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.tbl-klien th{background:var(--emerald);color:#fff}
+` }));
+  const bar = document.createElement('div');
+  bar.className = 'tampil';
+  bar.innerHTML = '<button type="button" class="btn btn-outline btn-sm" data-m="card">Kartu</button><button type="button" class="btn btn-outline btn-sm" data-m="table">Tabel</button><button type="button" class="btn btn-outline btn-sm" data-z="-0.1" aria-label="Perkecil tabel">−</button><button type="button" class="btn btn-outline btn-sm" data-z="0.1" aria-label="Perbesar tabel">+</button>';
+  list.before(bar);
+
+  const tanggal = (ws) => {
+    const sendiri = ws.wo_owner_id === woState.user.id;
+    const t = sendiri ? ws.created_at : gabung[ws.id];
+    return `${sendiri ? 'Dibuat' : 'Bergabung'} ${t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}`;
+  };
+
+  const asli = window.renderClients;
+  window.renderClients = () => {
+    asli();
+    bar.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('aktif', b.dataset.m === mode));
+    bar.querySelectorAll('[data-z]').forEach(b => b.classList.toggle('hidden', mode !== 'table'));
+    const baris = [...list.querySelectorAll('.list-item')].map(item => {
+      const id = item.querySelector('[onclick^="openDetail"]')?.getAttribute('onclick').split("'")[1];
+      return { item, ws: woState.workspaces.find(w => w.id === id) };
+    }).filter(x => x.ws);
+    if (!baris.length) return;
+    if (mode === 'card') {
+      baris.forEach(({ item, ws }) => item.querySelector('.list-meta').insertAdjacentHTML('beforeend', ` &middot; <strong>${esc(tanggal(ws))}</strong>`));
+      return;
+    }
+    const rows = baris.map(({ item, ws }) => {
+      const terpakai = woState.tx.filter(t => t.workspace_id === ws.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const acara = ws.wedding_date ? new Date(ws.wedding_date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+      return `<tr><td><strong>${esc(ws.couple_name)}</strong></td><td>${esc(ws.invite_code)}</td><td>${esc(tanggal(ws))}</td><td>${esc(acara)}</td><td>${formatRp(terpakai)}</td><td><div class="td-actions">${item.querySelector('.list-actions').innerHTML}</div></td></tr>`;
+    }).join('');
+    list.innerHTML = `<div class="tbl-klien" style="--z:${zoom}"><table><thead><tr><th>Klien</th><th>Kode</th><th>Masuk</th><th>Tanggal acara</th><th>Realisasi</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  };
+  bar.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.m) { mode = b.dataset.m; simpan('wo-tampilan', mode); }
+    else { zoom = Math.min(1.4, Math.max(0.8, Math.round((zoom + Number(b.dataset.z)) * 10) / 10)); simpan('wo-zoom', zoom); }
+    renderClients();
+  };
+
+  const muat = window.loadWoData;
+  window.loadWoData = async (...a) => {
+    await muat(...a);
+    const { data } = await supabaseClient.from('wo_access').select('workspace_id, approved_at').eq('wo_user_id', woState.user.id);
+    gabung = Object.fromEntries((data || []).map(r => [r.workspace_id, r.approved_at]));
+    renderClients();
+  };
+})();
+
+// Perapian hasil tes: angka tidak terpotong, tombol jendela Detail tetap di bawah
+(() => {
+  if (typeof woState === 'undefined') return;
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.stat-value{font-size:clamp(15px,4.4vw,22px);white-space:nowrap}.cd-item-right{flex-wrap:wrap;gap:6px}.cd-item-right .btn{white-space:nowrap;height:auto;min-height:36px}' }));
+  const open = window.openDetail;
+  window.openDetail = async (id) => {
+    await open(id);
+    const body = document.getElementById('detailBody');
+    const aksi = [...body.querySelectorAll('a')].find(a => a.textContent.includes('Kelola Klien'))?.parentElement;
+    if (aksi && aksi !== body) body.appendChild(aksi);
+  };
+})();
