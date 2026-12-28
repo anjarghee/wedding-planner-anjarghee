@@ -1278,7 +1278,7 @@
     }
 
     async function updateInviteCode(wsId, currentCode) {
-      const nextCode = prompt('Masukkan kode pasangan baru (atau kosongkan untuk generate otomatis):', currentCode);
+      const nextCode = await tanyaTeks('Masukkan kode pasangan baru (atau kosongkan untuk generate otomatis):', currentCode);
       if (nextCode === null) return;
       const finalCode = nextCode.trim().toUpperCase() || ('WP-' + Math.random().toString(36).slice(2, 7).toUpperCase());
       const { error } = await supabaseClient.from('workspaces').update({ invite_code: finalCode }).eq('id', wsId);
@@ -1355,7 +1355,7 @@
     }
 
     async function deleteWorkspace(wsId, name) {
-      if (!confirm(`Yakin ingin menghapus workspace "${name}" beserta seluruh datanya?`)) return;
+      if (!await tanya(`Yakin ingin menghapus workspace "${name}" beserta seluruh datanya?`)) return;
       const { error } = await supabaseClient.from('workspaces').delete().eq('id', wsId);
       if (error) return showToast('Gagal menghapus: ' + error.message, 'error');
       showToast(`Workspace "${name}" dihapus.`);

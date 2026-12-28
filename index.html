@@ -1656,7 +1656,7 @@
     // TANGKAP EVENT RESET PASSWORD DARI EMAIL
     supabaseClient.auth.onAuthStateChange(async (event) => {
       if (event === 'PASSWORD_RECOVERY') {
-        const newPassword = prompt('Masukkan password baru akun Wedding Planner Anda (minimal 6 karakter):');
+        const newPassword = await tanyaTeks('Masukkan password baru akun Wedding Planner Anda (minimal 6 karakter):');
         if (!newPassword || newPassword.length < 6) {
           showToast('Reset dibatalkan atau password kurang dari 6 karakter.', 'warn');
           return;

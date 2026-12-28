@@ -1582,7 +1582,7 @@
     }
 
     async function deleteClient(wsId, name) {
-      if (!confirm(`Yakin ingin menghapus workspace "${name}" beserta seluruh datanya secara permanen?`)) return;
+      if (!await tanya(`Yakin ingin menghapus workspace "${name}" beserta seluruh datanya secara permanen?`)) return;
       const { error } = await supabaseClient.from('workspaces').delete().eq('id', wsId);
       if (error) {
         showToast('Gagal menghapus: ' + error.message, true);
