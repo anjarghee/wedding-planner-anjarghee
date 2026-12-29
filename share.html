@@ -80,6 +80,11 @@
 
       document.getElementById('contentBox').classList.remove('hidden');
       document.getElementById('sCouple').textContent = data.couple_name;
+      supabaseClient.rpc('foto_link', { p_token: token }).then(({ data: c }) => {
+        if (!c || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)) return;
+        const hero = document.querySelector('.hero-card');
+        hero.style.background = `linear-gradient(rgba(16,40,34,.45),rgba(16,40,34,.82)), url("${c.foto}") ${c.posisi === 'top' ? 'center top' : c.posisi === 'bottom' ? 'center bottom' : 'center'} / cover`;
+      });
       if (data.wedding_date) {
         document.getElementById('sDate').textContent = new Date(data.wedding_date + 'T00:00:00').toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
       }

@@ -780,3 +780,103 @@ if (document.getElementById('profile-akun')) document.head.appendChild(Object.as
   pilih.onchange = muat;
   db.auth.getSession().then(muat);
 })();
+
+// Foto pasangan sebagai tema (aplikasi pasangan dan panel WO)
+(() => {
+  const db = supabaseClient;
+  const sah = (f) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f || '');
+
+  // Panel WO: foto bulat di daftar klien
+  const list = document.getElementById('clientList');
+  if (list && typeof woState !== 'undefined') {
+    let foto = null;
+    const pasang = () => list.querySelectorAll('[onclick^="openDetail"]').forEach(b => {
+      const wadah = b.closest('tr, .list-item');
+      const c = foto?.[b.getAttribute('onclick').split("'")[1]];
+      if (!wadah || !c || wadah.querySelector('.foto-bulat')) return;
+      const img = Object.assign(document.createElement('img'), { className: 'foto-bulat', src: c.foto, alt: '' });
+      img.style.cssText = `width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:${c.posisi};display:block;margin-bottom:6px;border:2px solid var(--gold)`;
+      (wadah.tagName === 'TR' ? wadah.cells[0] : wadah.firstElementChild).prepend(img);
+    });
+    const asli = window.renderClients;
+    window.renderClients = () => {
+      asli(); pasang();
+      if (foto || !woState.user) return;
+      foto = {};
+      db.from('workspace_covers').select('workspace_id, foto, posisi').then(({ data }) => {
+        (data || []).filter(c => sah(c.foto)).forEach(c => foto[c.workspace_id] = c);
+        pasang();
+      });
+    };
+    return;
+  }
+
+  const profil = document.getElementById('profile-akun');
+  if (!profil) return;
+  let data = null;
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<div class="card-title">Foto Pasangan</div><p class="list-meta" style="margin-bottom:10px">Menjadi latar kartu utama di Beranda. Foto dikecilkan otomatis.</p><div data-pratinjau style="height:160px;border-radius:14px;background:#eee8da center/cover;display:flex;align-items:center;justify-content:center;font-size:13px">Belum ada foto</div><div data-atur><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn btn-primary btn-sm" data-pilih>Pilih foto</button><button type="button" class="btn-danger-ghost" data-hapus>Hapus foto</button><select class="form-select" style="width:auto" aria-label="Posisi foto"><option value="top">Posisi atas</option><option value="center">Posisi tengah</option><option value="bottom">Posisi bawah</option></select></div><label style="display:block;font-size:13px"><input type="checkbox"> Tampilkan juga di link lihat saja</label></div><input type="file" accept="image/*" class="hidden">';
+  profil.prepend(card);
+  const pratinjau = card.querySelector('[data-pratinjau]'), pilih = card.querySelector('[data-pilih]'), hapus = card.querySelector('[data-hapus]');
+  const posisi = card.querySelector('select'), bagikan = card.querySelector('[type=checkbox]'), file = card.querySelector('[type=file]');
+
+  function terapkan() {
+    const ada = data && sah(data.foto);
+    pratinjau.style.backgroundImage = ada ? `url("${data.foto}")` : '';
+    pratinjau.style.backgroundPosition = data?.posisi || 'center';
+    pratinjau.textContent = ada ? '' : 'Belum ada foto';
+    posisi.value = data?.posisi || 'center';
+    bagikan.checked = !!data?.tampil_di_link;
+    posisi.disabled = bagikan.disabled = !ada;
+    hapus.classList.toggle('hidden', !ada);
+    card.querySelector('[data-atur]').classList.toggle('hidden', state.member?.role === 'VENDOR');
+    const hero = document.querySelector('#page-dashboard .hero-card');
+    hero.style.backgroundImage = ada ? `linear-gradient(rgba(16,40,34,.45),rgba(16,40,34,.82)),url("${data.foto}")` : '';
+    hero.style.backgroundSize = 'cover';
+    hero.style.backgroundPosition = data?.posisi || 'center';
+  }
+  async function simpan(ubah) {
+    const baru = { ...data, ...ubah, workspace_id: state.workspace.id };
+    const { error } = await db.from('workspace_covers').upsert(baru);
+    if (error) { alert('Gagal menyimpan foto: ' + error.message); return terapkan(); }
+    data = baru; terapkan();
+  }
+  async function kecilkan(f) {
+    const img = await createImageBitmap(f, { imageOrientation: 'from-image' });
+    const kanvas = document.createElement('canvas');
+    for (let sisi = 1200; sisi >= 500; sisi -= 140) {
+      const s = Math.min(1, sisi / Math.max(img.width, img.height));
+      kanvas.width = Math.round(img.width * s); kanvas.height = Math.round(img.height * s);
+      const ctx = kanvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+      ctx.drawImage(img, 0, 0, kanvas.width, kanvas.height);
+      const hasil = kanvas.toDataURL('image/jpeg', 0.75);
+      if (hasil.length < 300000) return hasil;
+    }
+    throw new Error('foto terlalu besar');
+  }
+  pilih.onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    pilih.disabled = true; pilih.textContent = 'Memproses...';
+    try { await simpan({ foto: await kecilkan(f), posisi: posisi.value, tampil_di_link: bagikan.checked }); }
+    catch { alert('Foto tidak bisa dibaca. Coba file JPG atau PNG.'); }
+    finally { pilih.disabled = false; pilih.textContent = 'Pilih foto'; file.value = ''; }
+  };
+  posisi.onchange = () => simpan({ posisi: posisi.value });
+  bagikan.onchange = () => simpan({ tampil_di_link: bagikan.checked });
+  hapus.onclick = async () => {
+    if (!await tanya('Hapus foto pasangan?')) return;
+    const { error } = await db.from('workspace_covers').delete().eq('workspace_id', state.workspace.id);
+    if (error) return alert('Gagal: ' + error.message);
+    data = null; terapkan();
+  };
+  const refresh = window.refreshAllData;
+  window.refreshAllData = async () => {
+    await refresh();
+    const res = await db.from('workspace_covers').select('*').eq('workspace_id', state.workspace.id).maybeSingle();
+    data = res.data; terapkan();
+  };
+})();

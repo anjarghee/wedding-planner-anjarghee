@@ -2410,7 +2410,7 @@
 
     async function refreshAllData() {
       const wsId = state.workspace.id;
-      document.getElementById('currentUserMeta').textContent = `${state.member.display_name} (${state.member.role}) · ${state.user.email}`;
+      document.getElementById('currentUserMeta').textContent = `${state.member.display_name} (${state.member.role}) ·`;
       document.getElementById('heroCoupleName').textContent = state.workspace.couple_name;
       renderInviteCode();
 
