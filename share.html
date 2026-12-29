@@ -100,6 +100,14 @@
       document.querySelectorAll('.data-table tbody tr').forEach(tr => tr.classList.toggle('hidden', !tr.textContent.toLowerCase().includes(q)));
     };
     loadShare();
+    // statistik kunjungan (superadmin tidak dihitung)
+    try {
+      if (!localStorage.getItem('st-admin')) {
+        let id = localStorage.getItem('st-id');
+        if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('st-id', id); }
+        supabaseClient.rpc('catat_statistik', { p_jenis: 'lihat', p_halaman: 'Link keluarga', p_label: null, p_pengunjung: id }).then(() => {});
+      }
+    } catch {}
   </script>
 </body>
 </html>

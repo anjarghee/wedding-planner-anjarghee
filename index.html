@@ -689,6 +689,7 @@
           <div id="authPwMatchFeedback" class="pw-feedback"></div>
         </div>
 
+        <label id="setujuBox" class="hidden" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-top:12px;cursor:pointer"><input id="setujuCek" type="checkbox" style="width:18px;height:18px;flex:none;accent-color:var(--emerald)"><span>Saya sudah membaca dan menyetujui <a href="privasi.html" target="_blank" rel="noopener" style="color:var(--emerald);font-weight:700">Kebijakan Privasi</a>.</span></label>
         <button id="authSubmitBtn" type="submit" class="btn btn-primary" style="margin-top:8px;">Masuk ke Aplikasi</button>
 
         <div class="auth-util-row">
@@ -699,6 +700,7 @@
              class="auth-link-btn">Bantuan</a>
         </div>
       </form>
+      
 
       <!-- PANDUAN SINGKAT CARA KERJA (DINAMIS SESUAI PERAN) -->
       <div class="auth-guide">
@@ -747,6 +749,7 @@
     </div>
     <footer class="site-footer">
       Dikembangkan dengan &hearts; oleh <a id="footerBrandAuth" href="https://anjarghee.invit.id/" target="_blank" rel="noopener">Anjarghee Invitation</a>
+      <br><a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>
     </footer>
   </div>
 
@@ -1226,7 +1229,8 @@
 
       <footer class="site-footer">
         Dikembangkan dengan &hearts; oleh <a id="footerBrandApp" href="https://anjarghee.invit.id/" target="_blank" rel="noopener">Anjarghee Invitation</a>
-      </footer>
+        <br><a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>
+    </footer>
     </div>
 
     <!-- BOTTOM NAV MOBILE (TANPA MENU LAINNYA -> DIGANTI DRAWER MENU) -->
@@ -2905,5 +2909,35 @@
     });
   </script>
   <script src="akses.js"></script>
+  <div id="privasiModal" class="hidden" role="dialog" aria-modal="true" aria-label="Kebijakan Privasi" style="position:fixed;inset:0;z-index:1100;background:rgba(15,35,30,.55);display:flex;align-items:center;justify-content:center;padding:12px">
+    <div style="background:var(--surface,#fff);border-radius:22px;width:100%;max-width:720px;height:min(88vh,760px);display:flex;flex-direction:column;overflow:hidden">
+      <iframe title="Kebijakan Privasi" style="flex:1;border:0;width:100%"></iframe>
+      <div style="padding:12px;border-top:1px solid var(--border)"><button type="button" class="btn btn-primary" style="width:100%">Tutup</button></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const modal = document.getElementById('privasiModal'), bingkai = modal.querySelector('iframe'), tombol = modal.querySelector('button');
+      const tutup = () => modal.classList.add('hidden');
+      addEventListener('click', (e) => {
+        if (!e.target.closest('a[href="privasi.html"]')) return;
+        e.preventDefault();
+        if (!bingkai.getAttribute('src')) bingkai.src = 'privasi.html?popup';
+        modal.classList.remove('hidden'); tombol.focus();
+      });
+      tombol.onclick = tutup;
+      modal.onclick = (e) => { if (e.target === modal) tutup(); };
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
+      // kotak persetujuan hanya wajib saat daftar
+      const atur = () => {
+        const daftar = authMode === 'register';
+        document.getElementById('setujuBox').classList.toggle('hidden', !daftar);
+        document.getElementById('setujuCek').required = daftar;
+      };
+      const asli = window.switchAuthTab;
+      window.switchAuthTab = (m) => { asli(m); atur(); };
+      atur();
+    })();
+  </script>
 </body>
 </html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kebijakan Privasi — Anjarghee Wedding Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html{scroll-behavior:smooth}
+    .privasi{max-width:760px;margin:0 auto;padding:16px 16px 48px;line-height:1.7;font-size:14px}
+    .kepala{background:linear-gradient(135deg,var(--emerald),#2f6a59);color:#fff;border-radius:24px;padding:32px 24px;text-align:center}
+    .kepala small{letter-spacing:.2em;color:#e9d9ae;font-weight:700}
+    .kepala h1{margin:6px 0;font-size:clamp(28px,7vw,40px)}
+    .kepala p{margin:0;opacity:.85}
+    .ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+    .ringkas div{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px}
+    .ringkas b{display:block;color:var(--emerald)}
+    .daftar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+    .daftar a{padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--emerald);text-decoration:none;font-size:12px;font-weight:700}
+    .daftar a:hover,.daftar a:focus-visible{background:var(--emerald);color:#fff}
+    .privasi .card{margin-top:14px;padding:22px;scroll-margin-top:12px}
+    .privasi h2{display:flex;align-items:center;gap:12px;color:var(--emerald);font-size:17px;margin:0 0 10px}
+    .privasi h2 span{flex:none;width:32px;height:32px;border-radius:50%;background:#f4ecd8;display:flex;align-items:center;justify-content:center;font-size:14px}
+    .privasi ul{padding-left:18px;margin:6px 0}
+    .privasi li{margin-bottom:8px}
+    .privasi li::marker{color:var(--gold)}
+    .aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  </style>
+</head>
+<body>
+  <main class="privasi">
+    <header class="kepala"><small>ANJARGHEE INVITATION</small><h1 class="serif">Kebijakan Privasi</h1><p>Aplikasi Wedding Planner dari Anjarghee Invitation · Berlaku sejak 29 Desember 2026</p></header>
+    <div class="ringkas">
+      <div><b>Data tidak dijual</b>Dipakai untuk menjalankan dan memperbaiki layanan.</div>
+      <div><b>Anda yang mengatur WO</b>Akses bisa disetujui, dibatasi, atau dicabut.</div>
+      <div><b>Bisa minta dihapus</b>Hubungi admin untuk menghapus akun dan data.</div>
+    </div>
+    <p>Halaman ini menjelaskan data apa yang kami simpan, untuk apa, siapa yang bisa melihatnya, dan hak Anda. Dengan membuat akun, Anda menyatakan sudah membacanya.</p>
+    <nav class="daftar" aria-label="Daftar isi"><a href="#b1">Data disimpan</a><a href="#b2">Penggunaan</a><a href="#b3">Akses</a><a href="#b4">Layanan lain</a><a href="#b5">Penyimpanan</a><a href="#b6">Hak Anda</a><a href="#b7">Data orang lain</a><a href="#b8">Keamanan</a><a href="#b9">Kontak</a></nav>
+
+    <section class="card" id="b1">
+      <h2><span>1</span>Data yang kami simpan</h2>
+      <ul>
+        <li><b>Akun:</b> username (pendaftaran tidak memerlukan email), nomor WhatsApp, nama panggilan, peran, dan password dalam bentuk acak (hash).</li>
+        <li><b>Persiapan pernikahan:</b> nama pasangan, tanggal acara, anggaran, transaksi, catatan tabungan, tugas, vendor, daftar tamu, seragam, dan susunan acara.</li>
+        <li><b>Vendor/WO:</b> nama usaha, nomor WhatsApp, catatan internal, template, dan tugas tim.</li>
+        <li><b>Aktivitas dan keamanan:</b> waktu masuk terakhir serta riwayat penambahan, perubahan, dan penghapusan data.</li>
+        <li><b>Statistik:</b> halaman yang dibuka, tombol yang diklik, dan kode acak penanda browser.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="b2">
+      <h2><span>2</span>Untuk apa data dipakai</h2>
+      <p>Untuk menjalankan fitur aplikasi, menjaga keamanan, membantu jika ada kendala, dan memperbaiki layanan. Kami tidak menjual data Anda.</p>
+    </section>
+
+    <section class="card" id="b3">
+      <h2><span>3</span>Siapa yang bisa melihat</h2>
+      <ul>
+        <li><b>Pasangan Anda</b> yang bergabung di ruang yang sama.</li>
+        <li><b>Vendor/WO</b> yang membuat ruang Anda atau yang Anda setujui. Anda bisa mengatur data yang disembunyikan dan mencabut aksesnya.</li>
+        <li><b>Siapa pun yang memegang link lihat saja:</b> susunan acara, tugas, vendor dan nomornya, nama tamu, serta seragam. Matikan link lama jika tersebar ke orang yang salah.</li>
+        <li><b>Admin Anjarghee</b> dapat melihat data akun dan ruang untuk pengelolaan dan bantuan.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="b4">
+      <h2><span>4</span>Layanan pihak lain dan penyimpanan di perangkat</h2>
+      <p>Data disimpan di layanan database Supabase, yang servernya dapat berada di luar Indonesia. Halaman aplikasi memuat pustaka dan huruf dari penyedia seperti jsDelivr, cdnjs, dan Google Fonts. Tombol WhatsApp membuka layanan WhatsApp dengan kebijakannya sendiri. Browser Anda menyimpan sesi login, pilihan tampilan, dan kode statistik.</p>
+    </section>
+
+    <section class="card" id="b5">
+      <h2><span>5</span>Lama penyimpanan</h2>
+      <p>Data disimpan selama akun atau ruang masih dipakai, atau sampai Anda meminta penghapusan. Riwayat perubahan dan statistik disimpan paling lama 12 bulan.</p>
+    </section>
+
+    <section class="card" id="b6">
+      <h2><span>6</span>Hak Anda</h2>
+      <p>Sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi, Anda dapat meminta salinan data, memperbaiki data yang salah, menghapus akun beserta datanya, menarik persetujuan, atau mengajukan keberatan. Sebagian data bisa Anda ubah sendiri di menu Profil. Jika lupa password, hubungi admin; kami akan memastikan dulu bahwa akun itu milik Anda, misalnya lewat nomor WhatsApp yang terdaftar. Untuk permintaan lain, hubungi kami; kami dapat meminta bukti bahwa akun tersebut milik Anda.</p>
+    </section>
+
+    <section class="card" id="b7">
+      <h2><span>7</span>Data milik orang lain</h2>
+      <p>Saat memasukkan data tamu, keluarga, atau vendor, pastikan Anda berhak menggunakannya untuk keperluan acara.</p>
+    </section>
+
+    <section class="card" id="b8">
+      <h2><span>8</span>Keamanan dan perubahan kebijakan</h2>
+      <p>Kami membatasi akses sesuai peran, tetapi tidak ada sistem yang sepenuhnya bebas risiko. Jika terjadi kebocoran atau kegagalan pelindungan data, kami memberi tahu pengguna terdampak dan lembaga berwenang sesuai ketentuan, paling lambat 3×24 jam. Perubahan kebijakan ditampilkan di halaman ini.</p>
+    </section>
+
+    <section class="card" id="b9">
+      <h2><span>9</span>Kontak</h2>
+      <p>Anjarghee Invitation · <a href="https://wa.me/6282314645425" target="_blank" rel="noopener">WhatsApp 0823-1464-5425</a></p>
+      <div class="aksi"><a class="btn btn-primary btn-sm" style="text-decoration:none" href="https://wa.me/6282314645425" target="_blank" rel="noopener">Chat Admin</a><a class="btn btn-outline btn-sm" style="text-decoration:none" href="index.html">Kembali ke aplikasi</a></div>
+    </section>
+  </main>
+  <script>if (location.search === '?popup') document.querySelector('.aksi')?.remove();</script>
+</body>
+</html>

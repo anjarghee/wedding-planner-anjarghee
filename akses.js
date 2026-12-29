@@ -720,3 +720,63 @@ if (document.getElementById('profile-akun')) document.head.appendChild(Object.as
     renderWorkspaces();
   });
 })();
+
+// Statistik kunjungan dan klik (superadmin tidak dihitung)
+(() => {
+  const db = supabaseClient;
+  const isAdminPage = !!document.getElementById('tab-settings') && !document.getElementById('profile-akun');
+  const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const tulis = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  let id = baca('st-id');
+  if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); tulis('st-id', id); }
+  const halaman = isAdminPage ? 'Admin' : document.getElementById('clientList') ? 'Panel WO' : 'Aplikasi pasangan';
+  const catat = async (jenis, label) => {
+    if (!isAdminPage && baca('st-admin')) return;
+    const { data } = await db.rpc('catat_statistik', { p_jenis: jenis, p_halaman: halaman, p_label: label, p_pengunjung: id });
+    if (data === true) tulis('st-admin', '1');
+  };
+  // tunggu sesi login terbaca dulu supaya superadmin dikenali
+  db.auth.getSession().then(() => catat(isAdminPage ? 'cek' : 'lihat', null));
+  if (!isAdminPage) {
+    addEventListener('click', (e) => {
+      const b = e.target.closest?.('.btn, .nav-item, .subtab-btn');
+      const label = b?.textContent.replace(/[^\p{L} &+\/-]/gu, '').trim();
+      if (label) catat('klik', label);
+    }, true);
+    return;
+  }
+
+  const ringkas = document.querySelector('.stats-grid');
+  if (!ringkas) return;
+  const clean = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+.st-kotak{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0}
+.st-kotak div{border:1px solid var(--border);border-radius:14px;padding:12px;background:#fdfcfa}
+.st-kotak b{display:block;font-size:22px;color:var(--emerald)}.st-kotak span{font-size:12px;color:var(--ink-muted)}
+.st-grafik{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--border)}
+.st-grafik i{flex:1;background:var(--gold);border-radius:4px 4px 0 0;min-height:2px}
+.st-baris{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
+.st-dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:16px}
+` }));
+  const card = document.createElement('div');
+  card.className = 'card'; card.style.marginBottom = '16px';
+  card.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div class="card-title">Performa Website</div><select class="form-select" style="width:auto" aria-label="Periode"><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="90">90 hari</option></select></div><div></div>';
+  ringkas.before(card);
+  const pilih = card.querySelector('select'), isi = card.lastElementChild;
+  const daftar = (judul, rows) => `<div><strong>${judul}</strong>${rows.map(r => `<div class="st-baris"><span>${clean(r.nama)}</span><b>${Number(r.jumlah)}</b></div>`).join('') || '<div class="st-baris">Belum ada data.</div>'}</div>`;
+  async function muat() {
+    isi.innerHTML = '<div class="empty-state">Memuat...</div>';
+    const { data: d, error } = await db.rpc('ringkasan_statistik', { p_hari: Number(pilih.value) });
+    if (error || !d) { isi.innerHTML = `<div class="empty-state">Belum bisa dimuat. Jalankan statistik.sql. ${clean(error?.message)}</div>`; return; }
+    const max = Math.max(1, ...d.harian.map(h => h.lihat));
+    const tgl = (t) => new Date(t + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    isi.innerHTML = `<div class="st-kotak">${[['Tayangan halaman', d.lihat], ['Pengunjung unik', d.pengunjung], ['Klik tombol', d.klik], ['Akun baru', d.akun], ['Ruang baru', d.ruang]].map(([n, v]) => `<div><b>${Number(v).toLocaleString('id-ID')}</b><span>${n}</span></div>`).join('')}</div>
+      <span class="list-meta">Tayangan per hari (tertinggi ${max}). Ketuk batang untuk rincian.</span>
+      <div class="st-grafik">${d.harian.map(h => `<i style="height:${h.lihat / max * 100}%" title="${tgl(h.tgl)}: ${h.lihat} tayangan, ${h.akun} akun baru"></i>`).join('')}</div>
+      <div class="list-meta" style="display:flex;justify-content:space-between"><span>${tgl(d.harian[0].tgl)}</span><span class="st-info"></span><span>${tgl(d.harian.at(-1).tgl)}</span></div>
+      <div class="st-dua">${daftar('Halaman dibuka', d.halaman)}${daftar('Tombol paling sering diklik', d.tombol)}</div>`;
+  }
+  isi.onclick = (e) => { if (e.target.matches('.st-grafik i')) isi.querySelector('.st-info').textContent = e.target.title; };
+  pilih.onchange = muat;
+  db.auth.getSession().then(muat);
+})();
