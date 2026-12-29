@@ -818,6 +818,7 @@
         <button class="side-item" data-page="rundown" onclick="showPage('rundown')"><span class="side-icon">&#9201;</span><span>Panitia &amp; Rundown</span></button>
       </nav>
       <div class="sidebar-footer">
+        <button class="side-help-btn" id="sideDonasiBtn" style="margin-bottom:8px" onclick="openDonasi()"><span>&#9825;</span><span>Donasi &amp; Info</span></button>
         <button class="side-help-btn" onclick="openHelpModal()"><span>&#10067;</span><span>Bantuan &amp; Request</span></button>
       </div>
     </aside>
@@ -1266,6 +1267,11 @@
           <span class="sheet-item-icon">&#9201;</span>
           <strong>Panitia &amp; Rundown</strong>
           <span>Susunan acara</span>
+        </button>
+        <button class="sheet-item" onclick="openDonasi(); closeMobileMenu();">
+          <span class="sheet-item-icon">&#9825;</span>
+          <strong>Donasi &amp; Info</strong>
+          <div class="list-meta">Dukungan &amp; tentang aplikasi</div>
         </button>
       </div>
       <button class="btn btn-outline" style="margin-top:12px;" onclick="closeMobileMenu(); openHelpModal();">&#10067; Bantuan &amp; Request Fitur</button>
@@ -2937,6 +2943,30 @@
       const asli = window.switchAuthTab;
       window.switchAuthTab = (m) => { asli(m); atur(); };
       atur();
+    })();
+  </script>
+  <script>
+    (() => {
+      const tab = document.querySelector(`[onclick="switchSubtab('profile', 'donasi', this)"]`);
+      const baris = tab.parentElement, akun = baris.querySelector('.subtab-btn'), samping = document.getElementById('sideDonasiBtn');
+      baris.classList.add('hidden'); // Donasi punya menu sendiri
+      const tandai = (aktif) => {
+        samping.style.background = aktif ? 'var(--emerald)' : '';
+        samping.style.color = aktif ? '#fff' : '';
+      };
+      const asli = window.showPage;
+      window.showPage = (target) => {
+        asli(target);
+        tandai(false);
+        if (target === 'profile') switchSubtab('profile', 'akun', akun);
+      };
+      window.openDonasi = () => {
+        showPage('profile');
+        switchSubtab('profile', 'donasi', tab);
+        tandai(true);
+        document.getElementById('topbarProfileBtn')?.classList.remove('active');
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === 'menu'));
+      };
     })();
   </script>
 </body>
