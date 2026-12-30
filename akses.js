@@ -547,12 +547,15 @@ if (document.getElementById('profile-akun')) document.head.appendChild(Object.as
 
 // Nomor WA bantuan mengikuti pengaturan superadmin
 (() => {
+  if (location.pathname.endsWith('admin.html')) return;
   let nomor = '';
   supabaseClient.from('app_settings').select('admin_wa').eq('id', 1).maybeSingle().then(({ data }) => nomor = String(data?.admin_wa || '').replace(/\D/g, '').replace(/^0/, '62'));
   const ganti = (url) => nomor ? String(url).replace('wa.me/6282314645425', 'wa.me/' + nomor) : url;
   addEventListener('click', (e) => { const a = e.target.closest?.('a[href*="wa.me/6282314645425"]'); if (a) a.href = ganti(a.href); }, true);
-  const buka = window.open.bind(window);
-  window.open = (url, ...r) => buka(url && ganti(url), ...r);
+  if (typeof window.open === 'function') {
+    const buka = window.open.bind(window);
+    window.open = (url, ...r) => buka(url && ganti(url), ...r);
+  }
 })();
 
 // Superadmin: semua akun, hapus vendor, dan pengaturan tambahan
