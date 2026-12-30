@@ -34,65 +34,6 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .role-choice-wrap {
-      margin: 6px 0 10px;
-    }
-    .role-choice-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--emerald, #16382c);
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .role-choice-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .role-choice-card {
-      border: 1.5px solid #dfd7c6;
-      background: #fdfcfa;
-      border-radius: 14px;
-      padding: 16px 12px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .role-choice-card:hover {
-      border-color: var(--emerald, #16382c);
-      background: #f3f7f5;
-      transform: translateY(-1px);
-    }
-    .role-choice-icon {
-      font-size: 24px;
-      line-height: 1;
-    }
-    .role-choice-card strong {
-      font-size: 13.5px;
-      color: var(--emerald, #16382c);
-    }
-    .role-choice-card span {
-      font-size: 11px;
-      color: var(--ink-muted, #5c635f);
-      line-height: 1.35;
-    }
-    .selected-role-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: #f3f7f5;
-      border: 1px solid #d7e5de;
-      margin-bottom: 12px;
-      font-size: 12.5px;
-      color: var(--emerald, #16382c);
-    }
     .role-btn.active {
       background: var(--emerald, #16382c);
       color: #fff;
@@ -515,55 +456,6 @@
       border-color: var(--emerald, #16382c);
       box-shadow: 0 2px 6px rgba(22, 56, 44, 0.22);
     }
-  
-    /* === ANIMASI & INDIKATOR KECOCOKAN PASSWORD === */
-    .form-input.pw-match-ok {
-      border-color: #15803d !important;
-      background-color: #f0fdf4 !important;
-      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14) !important;
-      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .form-input.pw-match-err {
-      border-color: #dc2626 !important;
-      background-color: #fef2f2 !important;
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
-      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .pw-feedback {
-      font-size: 11.5px;
-      font-weight: 600;
-      margin-top: 5px;
-      min-height: 16px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .pw-feedback.ok {
-      color: #15803d;
-      animation: pwPopIn 0.25s ease;
-    }
-    .pw-feedback.err {
-      color: #dc2626;
-      animation: pwPopIn 0.22s ease;
-    }
-    @keyframes pwPopIn {
-      0% { opacity: 0; transform: translateY(-3px) scale(0.98); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .code-renew-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-      padding: 8px 12px;
-      background: #f8f6f1;
-      border: 1px dashed #d5c7a9;
-      border-radius: 10px;
-      font-size: 12px;
-      color: var(--ink-muted, #5c635f);
-    }
   </style>
 </head>
 <body>
@@ -602,33 +494,16 @@
 
       <div id="authAlert"></div>
 
+      <!-- PEMILIH PERAN -->
+      <div class="role-switch" role="tablist" aria-label="Pilih Peran">
+        <button type="button" id="roleCoupleBtn" class="role-btn active" onclick="switchAuthRole('couple')">Calon Pengantin</button>
+        <button type="button" id="roleVendorBtn" class="role-btn" onclick="switchAuthRole('vendor')">Mitra Vendor</button>
+      </div>
+
       <!-- SUB-TAB MASUK / DAFTAR -->
       <div class="tab-switch">
         <button type="button" id="tabLoginBtn" class="tab-btn active" onclick="switchAuthTab('login')">Masuk</button>
         <button type="button" id="tabRegisterBtn" class="tab-btn" onclick="switchAuthTab('register')">Daftar Akun</button>
-      </div>
-
-      <!-- LANGKAH 1 DAFTAR: PILIH PERAN -->
-      <div id="registerRolePicker" class="role-choice-wrap hidden">
-        <div class="role-choice-title">Daftar sebagai apa?</div>
-        <div class="role-choice-grid">
-          <button type="button" class="role-choice-card" onclick="pickRegisterRole('couple')">
-            <div class="role-choice-icon">&#128141;</div>
-            <strong>Calon Pengantin</strong>
-            <span>Kelola anggaran, checklist &amp; tamu berdua</span>
-          </button>
-          <button type="button" class="role-choice-card" onclick="pickRegisterRole('vendor')">
-            <div class="role-choice-icon">&#128188;</div>
-            <strong>Mitra Vendor</strong>
-            <span>WO, MUA, Dekorasi &amp; kelola banyak klien</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- INDIKATOR PERAN TERPILIH SAAT DAFTAR -->
-      <div id="selectedRoleBar" class="selected-role-bar hidden">
-        <span>Daftar sebagai: <strong id="selectedRoleLabel">Calon Pengantin</strong></span>
-        <button type="button" class="auth-link-btn" onclick="resetRegisterRole()">Ganti peran</button>
       </div>
 
       <form id="authForm" onsubmit="handleAuthSubmit(event)">
@@ -656,21 +531,14 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="vendorWhatsapp">No. WhatsApp</label>
-              <input class="form-input" type="tel" id="vendorWhatsapp" placeholder="+6282314xxxxxx" onblur="this.value=normalizeWa(this.value)" />
+              <input class="form-input" type="tel" id="vendorWhatsapp" placeholder="0812xxxxxxxx" />
             </div>
           </div>
         </div>
 
-        <!-- FIELD WHATSAPP KHUSUS DAFTAR CALON PENGANTIN -->
-        <div id="coupleWhatsappGroup" class="form-group hidden">
-          <label class="form-label" for="coupleWhatsapp">No. WhatsApp Aktif</label>
-          <input class="form-input" type="tel" id="coupleWhatsapp" placeholder="+6282314xxxxxx" onblur="this.value=normalizeWa(this.value)" />
-        </div>
-
         <div class="form-group">
-          <label class="form-label" for="authEmail" id="authEmailLabel">Username</label>
-          <input class="form-input" type="text" id="authEmail" placeholder="contoh: budisari" autocomplete="username" required />
-          <div id="authEmailNote" class="auth-note-mini hidden"></div>
+          <label class="form-label" for="authEmail">Email</label>
+          <input class="form-input" type="email" id="authEmail" placeholder="nama@email.com" required />
         </div>
         <div class="form-group">
           <label class="form-label" for="authPassword">Password</label>
@@ -678,18 +546,9 @@
             <input class="form-input" type="password" id="authPassword" placeholder="Minimal 6 karakter" minlength="6" required />
             <button type="button" class="password-toggle" onclick="togglePassword('authPassword', this)">Lihat</button>
           </div>
-          <div id="authPasswordNote" class="auth-note-mini">Gunakan password khusus untuk aplikasi ini (minimal 6 karakter).</div>
-        </div>
-        <div id="confirmPasswordGroup" class="form-group hidden">
-          <label class="form-label" for="authPasswordConfirm">Konfirmasi Password</label>
-          <div class="password-wrap">
-            <input class="form-input" type="password" id="authPasswordConfirm" placeholder="Ulangi password" minlength="6" />
-            <button type="button" class="password-toggle" onclick="togglePassword('authPasswordConfirm', this)">Lihat</button>
-          </div>
-          <div id="authPwMatchFeedback" class="pw-feedback"></div>
+          <div id="authPasswordNote" class="auth-note-mini">Gunakan password baru khusus untuk aplikasi ini (bukan password email Anda).</div>
         </div>
 
-        <label id="setujuBox" class="hidden" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-top:12px;cursor:pointer"><input id="setujuCek" type="checkbox" style="width:18px;height:18px;flex:none;accent-color:var(--emerald)"><span>Saya sudah membaca dan menyetujui <a href="privasi.html" target="_blank" rel="noopener" style="color:var(--emerald);font-weight:700">Kebijakan Privasi</a>.</span></label>
         <button id="authSubmitBtn" type="submit" class="btn btn-primary" style="margin-top:8px;">Masuk ke Aplikasi</button>
 
         <div class="auth-util-row">
@@ -700,7 +559,6 @@
              class="auth-link-btn">Bantuan</a>
         </div>
       </form>
-      
 
       <!-- PANDUAN SINGKAT CARA KERJA (DINAMIS SESUAI PERAN) -->
       <div class="auth-guide">
@@ -711,7 +569,7 @@
           <div class="guide-step-pill">
             <div class="guide-step-num">1</div>
             <strong>Daftar</strong>
-            <span>Isi no. WA, username &amp; password</span>
+            <span>Buat akun email dalam 1 menit</span>
           </div>
           <div class="guide-step-pill">
             <div class="guide-step-num">2</div>
@@ -749,7 +607,6 @@
     </div>
     <footer class="site-footer">
       Dikembangkan dengan &hearts; oleh <a id="footerBrandAuth" href="https://anjarghee.invit.id/" target="_blank" rel="noopener">Anjarghee Invitation</a>
-      <br><a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>
     </footer>
   </div>
 
@@ -773,13 +630,9 @@
           <label class="form-label">Peran</label>
           <select class="form-select" id="createRole"><option value="CPP">Calon Pengantin Pria (CPP)</option><option value="CPW">Calon Pengantin Wanita (CPW)</option></select>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="createCoupleName">Nama Pasangan (Berdua)</label>
-          <input class="form-input" type="text" id="createCoupleName" placeholder="Contoh: Budi & Sari" required />
-          <div class="auth-note-mini">Pisahkan dengan tanda <strong>&amp;</strong>, misal: <em>Putra &amp; Putri</em>.</div>
-        </div>
+        <div class="form-group"><label class="form-label">Nama Pasangan</label><input class="form-input" type="text" id="createCoupleName" required /></div>
         <div class="form-group"><label class="form-label">Perkiraan Tanggal Acara</label><input class="form-input" type="date" id="createWeddingDate" required /></div>
-        <div class="form-group"><label class="form-label">Target Total Budget (Rp)</label><input class="form-input" type="text" inputmode="numeric" id="createTargetBudget" placeholder="Contoh: 50.000.000" required /></div>
+        <div class="form-group"><label class="form-label">Target Total Budget (Rp)</label><input class="form-input" type="number" id="createTargetBudget" min="0" required /></div>
         <button id="createWsBtn" type="submit" class="btn btn-primary">Buat Workspace &amp; Kode Pasangan</button>
       </form>
 
@@ -818,7 +671,6 @@
         <button class="side-item" data-page="rundown" onclick="showPage('rundown')"><span class="side-icon">&#9201;</span><span>Panitia &amp; Rundown</span></button>
       </nav>
       <div class="sidebar-footer">
-        <button class="side-help-btn" id="sideDonasiBtn" style="margin-bottom:8px" onclick="openDonasi()"><span>&#9825;</span><span>Donasi &amp; Info</span></button>
         <button class="side-help-btn" onclick="openHelpModal()"><span>&#10067;</span><span>Bantuan &amp; Request</span></button>
       </div>
     </aside>
@@ -881,8 +733,8 @@
 
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">Target Budget</div><div class="stat-value" id="statTarget">Rp0</div><div class="stat-sub">Rencana total</div></div>
-          <div class="stat-card"><div class="stat-label">Rencana Biaya (RAB)</div><div class="stat-value" id="statRab">Rp0</div><div class="stat-sub">Estimasi pos</div></div>
-          <div class="stat-card"><div class="stat-label">Sudah Dibayar</div><div class="stat-value" id="statSpent">Rp0</div><div class="stat-sub">Sudah dibayar</div></div>
+          <div class="stat-card"><div class="stat-label">Total RAB</div><div class="stat-value" id="statRab">Rp0</div><div class="stat-sub">Estimasi pos</div></div>
+          <div class="stat-card"><div class="stat-label">Realisasi</div><div class="stat-value" id="statSpent">Rp0</div><div class="stat-sub">Sudah dibayar</div></div>
           <div class="stat-card"><div class="stat-label">Sisa Budget</div><div class="stat-value" id="statRemaining">Rp0</div><div class="stat-sub" id="statRemainingSub">Tersisa</div></div>
         </div>
 
@@ -894,10 +746,10 @@
         <div class="card">
           <div class="card-header" style="flex-wrap:wrap;gap:10px;">
             <div>
-              <div class="card-title">Bagikan ke Keluarga / WO (Lihat Saja)</div>
+              <div class="card-title">Bagikan ke Keluarga / WO (View-Only)</div>
               <div class="list-meta">Link khusus tanpa akses edit dan seluruh nominal uang disembunyikan.</div>
             </div>
-            <button class="btn btn-gold btn-sm" onclick="copyShareLink()">Salin Link Lihat Saja</button>
+            <button class="btn btn-gold btn-sm" onclick="copyShareLink()">Salin Link View-Only</button>
           </div>
         </div>
 
@@ -1116,18 +968,10 @@
                   </select>
                 </div>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="profCoupleName">Nama Pasangan (Berdua)</label>
-                <input class="form-input" type="text" id="profCoupleName" placeholder="Contoh: Budi & Sari" required />
-                <div class="auth-note-mini">Pisahkan dengan tanda <strong>&amp;</strong>, misal: <em>Putra &amp; Putri</em>.</div>
-                <div class="code-renew-row">
-                  <span>Kode saat ini: <strong id="profCurrentInviteCode">-</strong></span>
-                  <button type="button" class="btn btn-outline btn-sm" id="regenCodeBtn" onclick="handleRegenerateInviteCode()">Perbarui Kode Pasangan</button>
-                </div>
-              </div>
+              <div class="form-group"><label class="form-label">Nama Pasangan</label><input class="form-input" type="text" id="profCoupleName" required /></div>
               <div class="grid-2">
                 <div class="form-group"><label class="form-label">Tanggal Acara</label><input class="form-input" type="date" id="profWeddingDate" required /></div>
-                <div class="form-group"><label class="form-label">Target Total Budget (Rp)</label><input class="form-input" type="text" inputmode="numeric" id="profTargetBudget" placeholder="Contoh: 50.000.000" required /></div>
+                <div class="form-group"><label class="form-label">Target Total Budget (Rp)</label><input class="form-input" type="number" id="profTargetBudget" min="0" required /></div>
               </div>
               <button id="profSaveBtn" type="submit" class="btn btn-primary">Simpan Perubahan Profil</button>
             </form>
@@ -1152,31 +996,6 @@
           </div>
 
           <div class="card">
-            <div class="card-header" style="margin-bottom:6px;">
-              <div>
-                <div class="card-title">Username &amp; Nomor WhatsApp</div>
-                <div class="list-meta" id="profAccountEmailInfo">Akun login: -</div>
-              </div>
-            </div>
-            <div id="accountIdentityAlert"></div>
-            <form onsubmit="handleUpdateAccountIdentity(event)">
-              <div class="grid-2">
-                <div class="form-group">
-                  <label class="form-label" for="profUsername">Username Login</label>
-                  <input class="form-input" type="text" id="profUsername" placeholder="contoh: budisari" autocomplete="username" />
-                  <div class="auth-note-mini">Minimal 3 karakter, tanpa spasi atau tanda @.</div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="profWhatsapp">No. WhatsApp Aktif</label>
-                  <input class="form-input" type="tel" id="profWhatsapp" placeholder="+6282314xxxxxx" onblur="this.value=normalizeWa(this.value)" />
-                  <div class="auth-note-mini">Otomatis dirapikan ke format +628...</div>
-                </div>
-              </div>
-              <button id="identitySaveBtn" type="submit" class="btn btn-primary">Simpan Username &amp; Nomor</button>
-            </form>
-          </div>
-
-          <div class="card">
             <div class="card-header"><div class="card-title">Ganti Password Akun</div></div>
             <div id="passAlert"></div>
             <form onsubmit="handleChangePassword(event)">
@@ -1193,7 +1012,6 @@
                   <input class="form-input" type="password" id="confirmNewPassword" minlength="6" placeholder="Ulangi password baru" required />
                   <button type="button" class="password-toggle" onclick="togglePassword('confirmNewPassword', this)">Lihat</button>
                 </div>
-                <div id="profPwMatchFeedback" class="pw-feedback"></div>
               </div>
               <button id="passSaveBtn" type="submit" class="btn btn-gold">Perbarui Password</button>
             </form>
@@ -1230,8 +1048,7 @@
 
       <footer class="site-footer">
         Dikembangkan dengan &hearts; oleh <a id="footerBrandApp" href="https://anjarghee.invit.id/" target="_blank" rel="noopener">Anjarghee Invitation</a>
-        <br><a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>
-    </footer>
+      </footer>
     </div>
 
     <!-- BOTTOM NAV MOBILE (TANPA MENU LAINNYA -> DIGANTI DRAWER MENU) -->
@@ -1267,11 +1084,6 @@
           <span class="sheet-item-icon">&#9201;</span>
           <strong>Panitia &amp; Rundown</strong>
           <span>Susunan acara</span>
-        </button>
-        <button class="sheet-item" onclick="openDonasi(); closeMobileMenu();">
-          <span class="sheet-item-icon">&#9825;</span>
-          <strong>Donasi &amp; Info</strong>
-          <div class="list-meta">Dukungan &amp; tentang aplikasi</div>
         </button>
       </div>
       <button class="btn btn-outline" style="margin-top:12px;" onclick="closeMobileMenu(); openHelpModal();">&#10067; Bantuan &amp; Request Fitur</button>
@@ -1336,7 +1148,7 @@
           <p>Catat target budget, RAB, checklist tugas, vendor, hingga daftar tamu dalam satu tempat.</p>
         </div>
         <div class="guide-step">
-          <div class="guide-step-title">4. Link Lihat Saja Keluarga / WO</div>
+          <div class="guide-step-title">4. Link View-Only Keluarga / WO</div>
           <p>Bagikan link khusus tanpa akses edit—seluruh nominal uang otomatis disembunyikan.</p>
         </div>
       </div>
@@ -1389,24 +1201,7 @@
 
     let authRole = 'couple'; // 'couple' | 'vendor'
     let authMode = 'login';  // 'login' | 'register'
-    let regRolePicked = false;
     const formatRp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
-    function normalizeWa(raw) {
-      let d = String(raw ?? '').replace(/\D/g, '');
-      if (!d) return '';
-      if (d.startsWith('0')) d = '62' + d.slice(1);
-      else if (d.startsWith('8')) d = '62' + d;
-      else if (!d.startsWith('62')) d = '62' + d;
-      return '+' + d;
-    }
-    function waMeDigits(raw) {
-      return normalizeWa(raw).replace(/\D/g, '');
-    }
-    function parseRupiah(val) {
-      const digits = String(val ?? '').replace(/\D/g, '');
-      return digits ? Number(digits) : 0;
-    }
-
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -1452,77 +1247,6 @@
       const code = state.workspace?.invite_code || '';
       document.getElementById('workspaceInviteCode').textContent = state.showFullCode ? code : maskInviteCode(code);
       document.getElementById('toggleCodeBtn').textContent = state.showFullCode ? 'Sembunyi' : 'Lihat';
-      const profCodeEl = document.getElementById('profCurrentInviteCode');
-      if (profCodeEl) profCodeEl.textContent = code || '-';
-    }
-
-    async function handleRegenerateInviteCode() {
-      if (!state.workspace?.id) return;
-      const coupleName = (document.getElementById('profCoupleName')?.value || state.workspace.couple_name || '').trim();
-      const newCode = generateInviteCode(coupleName);
-      const ok = await askConfirm(
-        `Kode pasangan akan diperbarui menjadi "${newCode}". Kode lama tidak akan bisa dipakai lagi oleh anggota baru. Lanjutkan?`,
-        'Perbarui Kode Pasangan',
-        'Ya, Perbarui'
-      );
-      if (!ok) return;
-
-      const btn = document.getElementById('regenCodeBtn');
-      if (btn) btn.disabled = true;
-      setLoading(true, 'Memperbarui kode pasangan...');
-      try {
-        const { error } = await supabaseClient
-          .from('workspaces')
-          .update({ invite_code: newCode })
-          .eq('id', state.workspace.id);
-        if (error) throw error;
-        state.workspace.invite_code = newCode;
-        state.showFullCode = true;
-        renderInviteCode();
-        await logActivity(`Memperbarui kode pasangan menjadi ${newCode}.`);
-        showToast(`Kode pasangan diperbarui: ${newCode}`);
-      } catch (err) {
-        showToast('Gagal memperbarui kode: ' + (err.message || err), 'error');
-      } finally {
-        if (btn) btn.disabled = false;
-        setLoading(false);
-      }
-    }
-
-    // === CEK KECOCOKAN PASSWORD REAL-TIME ===
-    function bindPasswordMatchCheck(passId, confirmId, feedbackId) {
-      const p1 = document.getElementById(passId);
-      const p2 = document.getElementById(confirmId);
-      const fb = document.getElementById(feedbackId);
-      if (!p1 || !p2 || !fb) return;
-
-      const update = () => {
-        const v1 = p1.value || '';
-        const v2 = p2.value || '';
-        p2.classList.remove('pw-match-ok', 'pw-match-err');
-        fb.classList.remove('ok', 'err');
-
-        if (!v2) {
-          fb.textContent = '';
-          return;
-        }
-        if (v1 === v2 && v1.length >= 6) {
-          p2.classList.add('pw-match-ok');
-          fb.classList.add('ok');
-          fb.innerHTML = '&#10003; Password cocok';
-        } else if (v1 === v2 && v1.length < 6) {
-          p2.classList.add('pw-match-err');
-          fb.classList.add('err');
-          fb.textContent = 'Minimal 6 karakter';
-        } else {
-          p2.classList.add('pw-match-err');
-          fb.classList.add('err');
-          fb.textContent = 'Password belum sama';
-        }
-      };
-
-      p1.addEventListener('input', update);
-      p2.addEventListener('input', update);
     }
     function toggleCodeVisibility() {
       state.showFullCode = !state.showFullCode;
@@ -1544,86 +1268,40 @@
     function updateAuthUI() {
       const isVendor = authRole === 'vendor';
       const isReg = authMode === 'register';
-      const showRolePicker = isReg && !regRolePicked;
 
+      document.getElementById('roleCoupleBtn').classList.toggle('active', !isVendor);
+      document.getElementById('roleVendorBtn').classList.toggle('active', isVendor);
       document.getElementById('tabLoginBtn').classList.toggle('active', !isReg);
       document.getElementById('tabRegisterBtn').classList.toggle('active', isReg);
 
-      document.getElementById('registerRolePicker').classList.toggle('hidden', !showRolePicker);
-      document.getElementById('selectedRoleBar').classList.toggle('hidden', !(isReg && regRolePicked));
-      document.getElementById('authForm').classList.toggle('hidden', showRolePicker);
+      document.getElementById('authSubtitle').textContent = isVendor
+        ? 'Kelola banyak klien pernikahan dari satu dashboard.'
+        : 'Ruang persiapan pernikahan berdua, rapi & tersinkron real-time.';
 
-      const selectedLabel = document.getElementById('selectedRoleLabel');
-      if (selectedLabel) selectedLabel.textContent = isVendor ? 'Mitra Vendor' : 'Calon Pengantin';
-
-      if (!isReg) {
-        document.getElementById('authSubtitle').textContent = 'Masuk ke ruang persiapan pernikahan atau panel mitra vendor Anda.';
-      } else if (showRolePicker) {
-        document.getElementById('authSubtitle').textContent = 'Pilih jenis akun untuk memulai pendaftaran.';
-      } else {
-        document.getElementById('authSubtitle').textContent = isVendor
-          ? 'Kelola banyak klien pernikahan dari satu dashboard.'
-          : 'Ruang persiapan pernikahan berdua, rapi & tersinkron real-time.';
-      }
-
-      const showVendorFields = isVendor && isReg && regRolePicked;
+      const showVendorFields = isVendor && isReg;
       document.getElementById('vendorRegisterFields').classList.toggle('hidden', !showVendorFields);
       document.getElementById('vendorBusinessName').required = showVendorFields;
       document.getElementById('vendorWhatsapp').required = showVendorFields;
 
-      const showCoupleWa = !isVendor && isReg && regRolePicked;
-      document.getElementById('coupleWhatsappGroup').classList.toggle('hidden', !showCoupleWa);
-      document.getElementById('coupleWhatsapp').required = showCoupleWa;
-
-      document.getElementById('confirmPasswordGroup').classList.toggle('hidden', !isReg);
-      document.getElementById('authPasswordConfirm').required = isReg && !showRolePicker;
-
-      const emailLabel = document.getElementById('authEmailLabel');
-      const emailInput = document.getElementById('authEmail');
-      const emailNote = document.getElementById('authEmailNote');
-      if (isReg) {
-        emailLabel.textContent = 'Username';
-        emailInput.placeholder = 'contoh: budisari (tanpa spasi & @)';
-        emailNote.textContent = 'Minimal 3 karakter, tanpa spasi atau tanda @.';
-        emailNote.classList.remove('hidden');
-      } else {
-        emailLabel.textContent = 'Username';
-        emailInput.placeholder = 'contoh: budisari';
-        emailNote.textContent = '';
-        emailNote.classList.add('hidden');
-      }
-
-      const showVendorGuide = isReg && regRolePicked && isVendor;
-      document.getElementById('guideCoupleSteps').classList.toggle('hidden', showVendorGuide);
-      document.getElementById('guideVendorSteps').classList.toggle('hidden', !showVendorGuide);
-      document.getElementById('authGuideTitle').textContent = showVendorGuide
+      document.getElementById('guideCoupleSteps').classList.toggle('hidden', isVendor);
+      document.getElementById('guideVendorSteps').classList.toggle('hidden', !isVendor);
+      document.getElementById('authGuideTitle').textContent = isVendor
         ? 'Alur Mitra Vendor (3 Langkah)'
         : 'Cara Kerja dalam 3 Langkah';
 
       document.getElementById('forgotPassBtn').classList.toggle('hidden', isReg);
       document.getElementById('authPasswordNote').textContent = isReg
-        ? 'Buat password baru khusus untuk aplikasi ini (minimal 6 karakter).'
+        ? 'Buat password baru khusus untuk aplikasi ini (bukan password email Anda).'
         : 'Masukkan password akun Wedding Planner Anda.';
 
-      if (isReg && isVendor) {
-        document.getElementById('authSubmitBtn').textContent = 'Daftar sebagai Mitra Vendor';
+      if (isVendor) {
+        document.getElementById('authSubmitBtn').textContent = isReg ? 'Daftar sebagai Mitra Vendor' : 'Masuk Panel Vendor';
         document.getElementById('authHelpLink').href = 'https://wa.me/6282314645425?text=' + encodeURIComponent('Halo Admin Anjarghee Invitation, saya butuh bantuan terkait akun Mitra Vendor Wedding Planner.');
       } else {
         document.getElementById('authSubmitBtn').textContent = isReg ? 'Buat Akun Baru' : 'Masuk ke Aplikasi';
         document.getElementById('authHelpLink').href = 'https://wa.me/6282314645425?text=' + encodeURIComponent('Halo Admin Anjarghee Invitation, saya butuh bantuan terkait aplikasi Wedding Planner.');
       }
       document.getElementById('authAlert').innerHTML = '';
-    }
-
-    function pickRegisterRole(role) {
-      authRole = role;
-      regRolePicked = true;
-      updateAuthUI();
-    }
-
-    function resetRegisterRole() {
-      regRolePicked = false;
-      updateAuthUI();
     }
 
     function switchAuthRole(role) {
@@ -1633,7 +1311,6 @@
 
     function switchAuthTab(m) {
       authMode = m;
-      if (m === 'register') regRolePicked = false;
       updateAuthUI();
     }
 
@@ -1641,12 +1318,8 @@
     async function handleForgotPassword() {
       const email = (document.getElementById('authEmail').value || '').trim();
       if (!email) {
-        showAlert('authAlert', 'Ketik username akun Anda terlebih dahulu, lalu hubungi Admin melalui tombol <strong>Bantuan</strong> (WhatsApp) untuk reset password.', 'error');
+        showAlert('authAlert', 'Ketik alamat email akun Anda di kolom Email terlebih dahulu, lalu klik "Lupa password?".', 'error');
         document.getElementById('authEmail').focus();
-        return;
-      }
-      if (!email.includes('@')) {
-        showAlert('authAlert', `Untuk reset password akun <strong>${esc(email)}</strong>, silakan hubungi Admin melalui tombol <strong>Bantuan</strong> (WhatsApp) di bawah dengan menyertakan nomor WA terdaftar.`, 'error');
         return;
       }
       setLoading(true, 'Mengirim link reset password...');
@@ -1666,7 +1339,7 @@
     // TANGKAP EVENT RESET PASSWORD DARI EMAIL
     supabaseClient.auth.onAuthStateChange(async (event) => {
       if (event === 'PASSWORD_RECOVERY') {
-        const newPassword = await tanyaTeks('Masukkan password baru akun Wedding Planner Anda (minimal 6 karakter):');
+        const newPassword = prompt('Masukkan password baru akun Wedding Planner Anda (minimal 6 karakter):');
         if (!newPassword || newPassword.length < 6) {
           showToast('Reset dibatalkan atau password kurang dari 6 karakter.', 'warn');
           return;
@@ -1732,8 +1405,8 @@
     function copyShareLink() {
       const token = state.workspace?.share_token;
       if (!token) { showToast('Token share belum tersedia di database workspace ini.', 'warn'); return; }
-      const url = new URL('share.html?token=' + encodeURIComponent(token), location.href).href;
-      copyText(url, 'Link lihat saja (tanpa nominal) berhasil disalin!');
+      const url = `${location.origin}${location.pathname.replace(/index\.html$/i,'')}share.html?token=${token}`;
+      copyText(url, 'Link View-Only (tanpa nominal) berhasil disalin!');
     }
 
     async function handleImportGuests(e) {
@@ -1908,7 +1581,7 @@
     async function saveVendorProfileOnSignup(userId, email) {
       const businessName = document.getElementById('vendorBusinessName').value.trim();
       const vendorCategory = document.getElementById('vendorCategory').value;
-      const whatsapp = normalizeWa(document.getElementById('vendorWhatsapp').value);
+      const whatsapp = document.getElementById('vendorWhatsapp').value.trim();
       const defaultQuota = Math.max(1, Number(state.settings.default_vendor_quota || 10));
 
       const payload = {
@@ -1938,7 +1611,7 @@
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
-      const rawIdentifier = document.getElementById('authEmail').value.trim();
+      const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const btn = document.getElementById('authSubmitBtn');
       btn.disabled = true;
@@ -1946,18 +1619,7 @@
 
       try {
         if (authMode === 'login') {
-          let loginEmail = rawIdentifier;
-          if (!rawIdentifier.includes('@')) {
-            const uname = rawIdentifier.toLowerCase();
-            try {
-              const { data: resolvedEmail } = await supabaseClient.rpc('resolve_login_email', { p_username: uname });
-              loginEmail = resolvedEmail || `${uname}@anjarghee.app`;
-            } catch {
-              loginEmail = `${uname}@anjarghee.app`;
-            }
-          }
-
-          const { data, error } = await supabaseClient.auth.signInWithPassword({ email: loginEmail, password });
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
 
           if (authRole === 'vendor') {
@@ -1973,68 +1635,31 @@
               showAlert('authAlert', 'Akun Mitra Vendor Anda sedang nonaktif. Silakan hubungi admin melalui tombol Bantuan.');
               return;
             }
-            location.href = 'wo.html'; // lengkapi profil usaha di panel vendor
+            showAlert('authAlert', 'Email ini belum terdaftar sebagai Mitra Vendor. Silakan pindah ke tab "Daftar Akun" untuk mendaftar sebagai vendor, atau masuk sebagai Calon Pengantin.');
             return;
           }
 
           await init();
         } else {
-          const confirmPassword = document.getElementById('authPasswordConfirm').value;
-          if (password !== confirmPassword) {
-            showAlert('authAlert', 'Konfirmasi password tidak cocok. Pastikan kedua password sama.');
-            return;
-          }
-
-          if (/\s/.test(rawIdentifier) || rawIdentifier.includes('@') || rawIdentifier.length < 3) {
-            showAlert('authAlert', 'Username minimal 3 karakter, tanpa spasi, dan tanpa tanda @.');
-            return;
-          }
-          const username = rawIdentifier.toLowerCase();
-          if (!/^[a-z0-9._-]{3,}$/.test(username)) {
-            showAlert('authAlert', 'Username hanya boleh berisi huruf, angka, titik (.), garis bawah (_), atau strip (-).');
-            return;
-          }
-          const signupEmail = `${username}@anjarghee.app`;
-
-          let waNormalized = '';
           if (authRole === 'vendor') {
             const bName = document.getElementById('vendorBusinessName').value.trim();
-            waNormalized = normalizeWa(document.getElementById('vendorWhatsapp').value);
-            if (!bName || !waNormalized) {
+            const wa = document.getElementById('vendorWhatsapp').value.trim();
+            if (!bName || !wa) {
               showAlert('authAlert', 'Nama Usaha / Brand dan Nomor WhatsApp wajib diisi untuk Mitra Vendor.');
               return;
             }
-          } else {
-            waNormalized = normalizeWa(document.getElementById('coupleWhatsapp').value);
-            if (!waNormalized) {
-              showAlert('authAlert', 'No. WhatsApp Aktif wajib diisi saat mendaftar.');
-              return;
-            }
           }
 
-          const { data: waDipakai } = await supabaseClient.rpc('wa_terpakai', { p_wa: waNormalized });
-          if (waDipakai) { showAlert('authAlert', 'Nomor WhatsApp ini sudah dipakai akun lain.'); return; }
-
-          const { data, error } = await supabaseClient.auth.signUp({
-            email: signupEmail,
-            password,
-            options: {
-              data: {
-                username,
-                whatsapp: waNormalized,
-                account_role: authRole
-              }
-            }
-          });
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
           if (error) throw error;
 
           if (authRole === 'vendor') {
             if (data.session && data.user) {
-              await saveVendorProfileOnSignup(data.user.id, signupEmail);
+              await saveVendorProfileOnSignup(data.user.id, email);
               location.href = 'wo.html';
               return;
             } else {
-              showAlert('authAlert', 'Akun berhasil dibuat! Silakan masuk kembali menggunakan username <strong>' + esc(username) + '</strong> pada tab <strong>Mitra Vendor</strong>.', 'success');
+              showAlert('authAlert', 'Akun berhasil dibuat! Silakan cek inbox email Anda untuk verifikasi, lalu masuk kembali pada tab <strong>Mitra Vendor</strong>.', 'success');
               switchAuthTab('login');
               return;
             }
@@ -2042,16 +1667,16 @@
 
           if (data.session) await init();
           else {
-            showAlert('authAlert', 'Akun berhasil dibuat! Silakan masuk menggunakan username <strong>' + esc(username) + '</strong>.', 'success');
+            showAlert('authAlert', 'Akun berhasil dibuat! Cek email kamu untuk verifikasi, lalu masuk.', 'success');
             switchAuthTab('login');
           }
         }
       } catch (err) {
         const msg = (err.message || '').toLowerCase();
         if (msg.includes('invalid login credentials')) {
-          showAlert('authAlert', 'Username/email atau password salah. Gunakan "Lupa password?" atau hubungi Bantuan jika lupa kata sandi.');
+          showAlert('authAlert', 'Email atau password salah. Gunakan "Lupa password?" jika Anda lupa kata sandi.');
         } else if (msg.includes('already registered')) {
-          showAlert('authAlert', 'Username atau email ini sudah terdaftar. Silakan gunakan username lain atau masuk di tab "Masuk".');
+          showAlert('authAlert', 'Email ini sudah terdaftar. Silakan langsung masuk di tab "Masuk".');
         } else {
           showAlert('authAlert', err.message || 'Terjadi kesalahan autentikasi.');
         }
@@ -2076,7 +1701,7 @@
           state.workspace = ws;
           state.member = { display_name: state.isSuperadmin ? 'Admin Support' : 'Mitra Vendor', role: state.isSuperadmin ? 'SUPERADMIN' : 'VENDOR' };
           document.getElementById('supportModeBanner').classList.toggle('hidden', !state.isSuperadmin);
-          showView('appView'); applyRole();
+          showView('appView');
           await refreshAllData();
           subscribeRealtime();
           return;
@@ -2084,9 +1709,9 @@
       }
       document.getElementById('supportModeBanner').classList.add('hidden');
       const { data: membership } = await supabaseClient.from('workspace_members').select('*, workspaces(*)').eq('user_id', state.user.id).limit(1).maybeSingle();
-      if (!membership || !membership.workspaces) { if (state.isVendor && !state.isSuperadmin) { location.href = 'wo.html'; return; } showView('onboardingView'); return; }
+      if (!membership || !membership.workspaces) { showView('onboardingView'); return; }
       state.member = membership; state.workspace = membership.workspaces;
-      showView('appView'); applyRole();
+      showView('appView');
       await refreshAllData();
       subscribeRealtime();
     }
@@ -2139,36 +1764,9 @@
         { module:'Persiapan', phase:'H-1 Bulan', title:'Fitting akhir busana & technical meeting dengan vendor', pic:'Berdua', notes:'' },
         { module:'Berkas KUA', phase:'H-1 Bulan', title:'Urus surat pengantar RT/RW & Kelurahan (N1–N4)', pic:'CPP', notes:'Bawa fotokopi KTP & KK' }
       ].map(t => ({ ...t, workspace_id: wsId, status:'Belum' }));
-      const vendors = [
-        { name:'Venue / Gedung & Dekorasi', category_name:'Venue & Dekorasi', package_price:0, wa_number:'', status:'Tanya', notes:'Isi nama vendor & harga paket setelah survei' },
-        { name:'Catering & Konsumsi', category_name:'Catering', package_price:0, wa_number:'', status:'Tanya', notes:'Tentukan jumlah porsi prasmanan & gubukan' },
-        { name:'MUA & Busana Pengantin', category_name:'MUA & Busana', package_price:0, wa_number:'', status:'Tanya', notes:'Termasuk makeup pengantin & orang tua' },
-        { name:'Dokumentasi (Foto & Video)', category_name:'Dokumentasi', package_price:0, wa_number:'', status:'Tanya', notes:'Cek paket album cetak & file raw' },
-        { name:'Anjarghee Invitation (Undangan Digital)', category_name:'Undangan & Souvenir', package_price:0, wa_number:'+6282314645425', status:'Tanya', notes:'Website undangan digital & buku tamu QR' }
-      ].map(v => ({ ...v, workspace_id: wsId }));
-
-      const dresscodes = [
-        { group_name:'Pengantin (Akad & Resepsi)', color_theme:'Putih / Sesuai Tema', fabric_qty:2, size_notes:'Fitting H-1 bulan', notes:'Atasan & bawahan lengkap' },
-        { group_name:'Orang Tua & Besan', color_theme:'Senada Keluarga', fabric_qty:4, size_notes:'Catat ukuran S/M/L/XL', notes:'Kebaya / beskap' },
-        { group_name:'Keluarga Inti / Bridesmaid / Groomsmen', color_theme:'Warna Pastel / Netral', fabric_qty:0, size_notes:'Isi jumlah & ukuran', notes:'Sesuaikan jumlah anggota' },
-        { group_name:'Panitia Keluarga', color_theme:'Batik / Seragam Panitia', fabric_qty:0, size_notes:'Isi jumlah & ukuran', notes:'Siapkan pin / tanda panitia' }
-      ].map(d => ({ ...d, workspace_id: wsId }));
-
-      const rundown = [
-        { start_time:'06:00', end_time:'07:30', session_name:'Persiapan', activity:'Makeup & persiapan pengantin', pic_name:'MUA / Keluarga', location:'Ruang Rias', notes:'' },
-        { start_time:'07:30', end_time:'08:00', session_name:'Persiapan', activity:'Kedatangan & penyambutan keluarga CPP', pic_name:'Panitia Penerima', location:'Pintu Masuk', notes:'Cek barang seserahan' },
-        { start_time:'08:00', end_time:'09:00', session_name:'Akad', activity:'Prosesi Akad Nikah & tanda tangan buku nikah', pic_name:'Penghulu / MC', location:'Pelaminan / Meja Akad', notes:'' },
-        { start_time:'09:00', end_time:'10:00', session_name:'Akad', activity:'Sungkeman & foto keluarga inti', pic_name:'Fotografer / WO', location:'Pelaminan', notes:'' },
-        { start_time:'11:00', end_time:'13:00', session_name:'Resepsi', activity:'Ramah tamah & santap siang tamu', pic_name:'Panitia Konsumsi', location:'Area Resepsi', notes:'Pantau stok porsi catering' },
-        { start_time:'13:00', end_time:'14:00', session_name:'Resepsi', activity:'Penutupan & foto bersama', pic_name:'MC / WO', location:'Pelaminan', notes:'' }
-      ].map(r => ({ ...r, workspace_id: wsId }));
-
       await Promise.all([
         supabaseClient.from('rab_categories').insert(categories),
         supabaseClient.from('checklists').insert(checklists),
-        supabaseClient.from('vendors').insert(vendors),
-        supabaseClient.from('dresscodes').insert(dresscodes),
-        supabaseClient.from('rundown').insert(rundown),
         supabaseClient.from('activity_logs').insert({ workspace_id: wsId, user_id: state.user.id, actor_name: actor, action_text:'Membuat workspace & mengisi template awal.' })
       ]);
     }
@@ -2180,7 +1778,7 @@
       try {
         const dn = document.getElementById('createDisplayName').value.trim(), role = document.getElementById('createRole').value;
         const cn = document.getElementById('createCoupleName').value.trim(), wd = document.getElementById('createWeddingDate').value;
-        const tb = parseRupiah(document.getElementById('createTargetBudget').value);
+        const tb = Number(document.getElementById('createTargetBudget').value || 0);
         const { data: ws, error } = await supabaseClient.from('workspaces').insert({ couple_name:cn, invite_code:generateInviteCode(cn), wedding_date:wd, target_budget:tb, created_by:state.user.id }).select().single();
         if (error) throw error;
         const { error: me } = await supabaseClient.from('workspace_members').insert({ workspace_id:ws.id, user_id:state.user.id, email:state.user.email, display_name:dn, role });
@@ -2262,7 +1860,7 @@
         const role = document.getElementById('profRole').value;
         const couple_name = document.getElementById('profCoupleName').value.trim();
         const wedding_date = document.getElementById('profWeddingDate').value;
-        const target_budget = parseRupiah(document.getElementById('profTargetBudget').value);
+        const target_budget = Number(document.getElementById('profTargetBudget').value || 0);
         const updates = [supabaseClient.from('workspaces').update({ couple_name, wedding_date, target_budget }).eq('id', state.workspace.id)];
         if (state.member?.id) updates.push(supabaseClient.from('workspace_members').update({ display_name, role }).eq('id', state.member.id));
         const results = await Promise.all(updates);
@@ -2277,73 +1875,6 @@
       finally { btn.disabled = false; setLoading(false); }
     }
 
-    async function handleUpdateAccountIdentity(e) {
-      e.preventDefault();
-      const rawUsername = document.getElementById('profUsername').value.trim().toLowerCase();
-      const rawWa = document.getElementById('profWhatsapp').value.trim();
-      const waNormalized = rawWa ? normalizeWa(rawWa) : '';
-
-      if (!rawUsername && !waNormalized) {
-        showAlert('accountIdentityAlert', 'Isi minimal Username atau Nomor WhatsApp yang ingin disimpan.');
-        return;
-      }
-      if (rawUsername) {
-        if (/\s/.test(rawUsername) || rawUsername.includes('@') || rawUsername.length < 3 || !/^[a-z0-9._-]{3,}$/.test(rawUsername)) {
-          showAlert('accountIdentityAlert', 'Username minimal 3 karakter, tanpa spasi/@, dan hanya boleh huruf, angka, titik (.), garis bawah (_), atau strip (-).');
-          return;
-        }
-      }
-
-      if (waNormalized) {
-        const { data: waDipakai } = await supabaseClient.rpc('wa_terpakai', { p_wa: waNormalized });
-        if (waDipakai) { showAlert('accountIdentityAlert', 'Nomor WhatsApp ini sudah dipakai akun lain.'); return; }
-      }
-      const btn = document.getElementById('identitySaveBtn');
-      btn.disabled = true;
-      setLoading(true, 'Menyimpan username & nomor...');
-      try {
-        const meta = { ...(state.user?.user_metadata || {}) };
-        if (rawUsername) meta.username = rawUsername;
-        if (waNormalized) meta.whatsapp = waNormalized;
-
-        const { data, error } = await supabaseClient.auth.updateUser({ data: meta });
-        if (error) throw error;
-        if (data?.user) state.user = data.user;
-
-        // Sinkronkan ke wo_profiles jika akun Mitra Vendor
-        if (state.isVendor && waNormalized) {
-          await supabaseClient.from('wo_profiles').update({ whatsapp: waNormalized }).eq('user_id', state.user.id);
-        }
-
-        // Opsional: simpan ke tabel username_lookup via RPC agar akun email lama bisa login pakai username
-        if (rawUsername) {
-          try {
-            const { error: rpcErr } = await supabaseClient.rpc('set_account_username', {
-              p_username: rawUsername,
-              p_whatsapp: waNormalized || null
-            });
-            if (rpcErr && String(rpcErr.message || '').toLowerCase().includes('already')) {
-              throw rpcErr;
-            }
-          } catch (rpcCatch) {
-            if (String(rpcCatch?.message || '').toLowerCase().includes('already')) {
-              throw new Error('Username tersebut sudah dipakai akun lain. Silakan pilih username berbeda.');
-            }
-          }
-        }
-
-        document.getElementById('profUsername').value = meta.username || '';
-        document.getElementById('profWhatsapp').value = meta.whatsapp ? normalizeWa(meta.whatsapp) : '';
-        showAlert('accountIdentityAlert', 'Username & nomor WhatsApp berhasil diperbarui!', 'success');
-        showToast('Username & nomor berhasil disimpan!');
-      } catch (err) {
-        showAlert('accountIdentityAlert', err.message || 'Gagal menyimpan username & nomor.');
-      } finally {
-        btn.disabled = false;
-        setLoading(false);
-      }
-    }
-
     async function handleChangePassword(e) {
       e.preventDefault();
       const p1 = document.getElementById('newPassword').value;
@@ -2356,9 +1887,6 @@
         if (error) throw error;
         document.getElementById('newPassword').value = '';
         document.getElementById('confirmNewPassword').value = '';
-        document.getElementById('confirmNewPassword').classList.remove('pw-match-ok', 'pw-match-err');
-        const profFb = document.getElementById('profPwMatchFeedback');
-        if (profFb) { profFb.textContent = ''; profFb.classList.remove('ok', 'err'); }
         showAlert('passAlert', 'Password berhasil diperbarui!', 'success');
         showToast('Password berhasil diperbarui!');
       } catch (err) { showAlert('passAlert', err.message || 'Gagal mengganti password.'); }
@@ -2410,7 +1938,7 @@
 
     async function refreshAllData() {
       const wsId = state.workspace.id;
-      document.getElementById('currentUserMeta').textContent = `${state.member.display_name} (${state.member.role}) ·`;
+      document.getElementById('currentUserMeta').textContent = `${state.member.display_name} (${state.member.role}) · ${state.user.email}`;
       document.getElementById('heroCoupleName').textContent = state.workspace.couple_name;
       renderInviteCode();
 
@@ -2418,16 +1946,7 @@
       document.getElementById('profRole').value = state.member.role || 'CPP';
       document.getElementById('profCoupleName').value = state.workspace.couple_name || '';
       document.getElementById('profWeddingDate').value = state.workspace.wedding_date || '';
-      document.getElementById('profTargetBudget').value = Number(state.workspace.target_budget || 0).toLocaleString('id-ID');
-      const uMeta = state.user?.user_metadata || {};
-      const emailStr = state.user?.email || '';
-      const defaultUname = uMeta.username || (emailStr.endsWith('@anjarghee.app') ? emailStr.replace('@anjarghee.app', '') : '');
-      const profUnameEl = document.getElementById('profUsername');
-      const profWaEl = document.getElementById('profWhatsapp');
-      const profEmailInfo = document.getElementById('profAccountEmailInfo');
-      if (profUnameEl) profUnameEl.value = defaultUname;
-      if (profWaEl) profWaEl.value = uMeta.whatsapp ? normalizeWa(uMeta.whatsapp) : '';
-      if (profEmailInfo) profEmailInfo.textContent = emailStr.endsWith('@anjarghee.app') ? `Username aktif: ${defaultUname}` : `Email akun lama: ${emailStr}`;
+      document.getElementById('profTargetBudget').value = state.workspace.target_budget || 0;
 
       if (state.workspace.wedding_date) {
         const wDate = new Date(state.workspace.wedding_date + 'T00:00:00');
@@ -2497,7 +2016,7 @@
 
       document.getElementById('rabList').innerHTML = state.rab.length ? `
         <table class="data-table">
-          <thead><tr><th>Pos Anggaran</th><th class="td-num">Estimasi</th><th class="td-num">Sudah Dibayar</th><th class="td-num">Sisa</th><th>Catatan</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>Pos Anggaran</th><th class="td-num">Estimasi</th><th class="td-num">Realisasi</th><th class="td-num">Sisa</th><th>Catatan</th><th>Aksi</th></tr></thead>
           <tbody>
           ${state.rab.map(r => {
             const spent = spentByCat[r.id] || 0, sisa = Number(r.estimated_budget || 0) - spent;
@@ -2654,7 +2173,7 @@
       document.getElementById('vendorList').innerHTML = state.vendors.length ? `
         <table class="data-table"><thead><tr><th>Vendor</th><th>Kategori</th><th class="td-num">Harga Paket</th><th>Catatan</th><th>Status (Klik)</th><th>Aksi</th></tr></thead><tbody>
         ${state.vendors.map(v => {
-          const wa = v.wa_number ? `https://wa.me/${waMeDigits(v.wa_number)}` : '';
+          const wa = v.wa_number ? `https://wa.me/${v.wa_number.replace(/\D/g,'').replace(/^0/,'62')}` : '';
           const nxt = vNext[v.status] || 'Survey';
           return `<tr>
             <td class="cell-title"><strong>${esc(v.name)}</strong></td>
@@ -2769,7 +2288,7 @@
         checklist: ['Tugas Checklist', `<div class="form-group"><label class="form-label">Apa yang akan dilakukan?</label><input class="form-input" name="title" value="${esc(d.title||'')}" required placeholder="Contoh: Fitting baju pengantin" /></div><div class="grid-2"><div class="form-group"><label class="form-label">Target Tanggal</label><input class="form-input" type="date" name="due_date" value="${d.due_date||''}" onchange="previewChecklistPhase(this.value)" /></div><div class="form-group"><label class="form-label">Fase</label><input class="form-input" name="phase" value="${esc(d.phase||'H-3 Bulan')}" required /></div></div><div id="phaseAutoPreview" class="phase-preview ${d.due_date?'':'hidden'}">${d.due_date ? 'Otomatis masuk kelompok: <strong>' + calcPhaseFromDate(d.due_date, state.workspace?.wedding_date) + '</strong>' : ''}</div><div class="form-group" style="margin-top:10px;"><label class="form-label">PIC</label><select class="form-select" name="pic"><option ${sel(d.pic,'Berdua')}>Berdua</option><option ${sel(d.pic,'CPP')}>CPP</option><option ${sel(d.pic,'CPW')}>CPW</option><option ${sel(d.pic,'Keluarga')}>Keluarga</option></select></div>${notesField}`],
         kua: ['Berkas KUA / Administrasi', `<div class="form-group"><label class="form-label">Nama Berkas</label><input class="form-input" name="title" value="${esc(d.title||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Target Waktu</label><input class="form-input" name="phase" value="${esc(d.phase||'H-1 Bulan')}" required /></div><div class="form-group"><label class="form-label">PIC</label><select class="form-select" name="pic"><option ${sel(d.pic,'CPP')}>CPP</option><option ${sel(d.pic,'CPW')}>CPW</option><option ${sel(d.pic,'Berdua')}>Berdua</option><option ${sel(d.pic,'Keluarga')}>Keluarga</option></select></div></div>${notesField}`],
         seserahan: ['Barang Seserahan / Mahar', `<div class="form-group"><label class="form-label">Nama Barang</label><input class="form-input" name="item_name" value="${esc(d.item_name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Jenis</label><input class="form-input" name="item_type" value="${esc(d.item_type||'Ibadah')}" required /></div><div class="form-group"><label class="form-label">Toko / Merek</label><input class="form-input" name="brand_store" value="${esc(d.brand_store||'')}" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Estimasi (Rp)</label><input class="form-input" type="number" name="estimated_price" value="${d.estimated_price??0}" min="0" /></div><div class="form-group"><label class="form-label">Harga Aktual (Rp)</label><input class="form-input" type="number" name="actual_price" value="${d.actual_price??0}" min="0" /></div></div>${notesField}`],
-        vendor: ['Vendor', `<div class="form-group"><label class="form-label">Nama Vendor</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Kategori</label><input class="form-input" name="category_name" value="${esc(d.category_name||'')}" required /></div><div class="form-group"><label class="form-label">Harga Paket (Rp)</label><input class="form-input" type="number" name="package_price" value="${d.package_price??0}" min="0" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">No. WhatsApp</label><input class="form-input" type="tel" name="wa_number" placeholder="+6282314xxxxxx" value="${esc(d.wa_number?normalizeWa(d.wa_number):'')}" onblur="this.value=normalizeWa(this.value)" /></div><div class="form-group"><label class="form-label">Status</label><select class="form-select" name="status"><option ${sel(d.status,'Tanya')}>Tanya</option><option ${sel(d.status,'Survey')}>Survey</option><option ${sel(d.status,'Booking')}>Booking</option><option ${sel(d.status,'Deal')}>Deal</option></select></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Jatuh Tempo DP</label><input class="form-input" type="date" name="dp_due_date" value="${d.dp_due_date||''}" /></div><div class="form-group"><label class="form-label">Nominal DP (Rp)</label><input class="form-input" type="number" name="dp_amount" value="${d.dp_amount??0}" min="0" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Jatuh Tempo Pelunasan</label><input class="form-input" type="date" name="final_due_date" value="${d.final_due_date||''}" /></div><div class="form-group"><label class="form-label">Nominal Pelunasan (Rp)</label><input class="form-input" type="number" name="final_amount" value="${d.final_amount??0}" min="0" /></div></div>${notesField}`],
+        vendor: ['Vendor', `<div class="form-group"><label class="form-label">Nama Vendor</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Kategori</label><input class="form-input" name="category_name" value="${esc(d.category_name||'')}" required /></div><div class="form-group"><label class="form-label">Harga Paket (Rp)</label><input class="form-input" type="number" name="package_price" value="${d.package_price??0}" min="0" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">No. WhatsApp</label><input class="form-input" name="wa_number" value="${esc(d.wa_number||'')}" /></div><div class="form-group"><label class="form-label">Status</label><select class="form-select" name="status"><option ${sel(d.status,'Tanya')}>Tanya</option><option ${sel(d.status,'Survey')}>Survey</option><option ${sel(d.status,'Booking')}>Booking</option><option ${sel(d.status,'Deal')}>Deal</option></select></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Jatuh Tempo DP</label><input class="form-input" type="date" name="dp_due_date" value="${d.dp_due_date||''}" /></div><div class="form-group"><label class="form-label">Nominal DP (Rp)</label><input class="form-input" type="number" name="dp_amount" value="${d.dp_amount??0}" min="0" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Jatuh Tempo Pelunasan</label><input class="form-input" type="date" name="final_due_date" value="${d.final_due_date||''}" /></div><div class="form-group"><label class="form-label">Nominal Pelunasan (Rp)</label><input class="form-input" type="number" name="final_amount" value="${d.final_amount??0}" min="0" /></div></div>${notesField}`],
         guest: ['Daftar Tamu', `<div class="form-group"><label class="form-label">Nama Tamu</label><input class="form-input" name="name" value="${esc(d.name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Pihak</label><select class="form-select" name="side"><option ${sel(d.side,'Berdua')}>Berdua</option><option ${sel(d.side,'CPP')}>CPP</option><option ${sel(d.side,'CPW')}>CPW</option><option ${sel(d.side,'VIP')}>VIP</option></select></div><div class="form-group"><label class="form-label">Jenis Undangan</label><select class="form-select" name="invitation_type"><option ${sel(d.invitation_type,'Website')}>Website</option><option ${sel(d.invitation_type,'Cetak')}>Cetak</option></select></div></div><div class="form-group"><label class="form-label">Estimasi Orang Hadir</label><input class="form-input" type="number" name="pax_estimate" value="${d.pax_estimate??2}" min="1" required /></div>${notesField}`],
         dresscode: ['Dresscode / Seragam', `<div class="form-group"><label class="form-label">Kelompok</label><input class="form-input" name="group_name" value="${esc(d.group_name||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Warna / Tema</label><input class="form-input" name="color_theme" value="${esc(d.color_theme||'')}" /></div><div class="form-group"><label class="form-label">Jumlah Kain/Baju</label><input class="form-input" type="number" name="fabric_qty" value="${d.fabric_qty??0}" min="0" /></div></div><div class="form-group"><label class="form-label">Catatan Ukuran</label><input class="form-input" name="size_notes" value="${esc(d.size_notes||'')}" /></div>${notesField}`],
         rundown: ['Panitia & Rundown', `<div class="form-group"><label class="form-label">Nama Kegiatan</label><input class="form-input" name="activity" value="${esc(d.activity||'')}" required /></div><div class="grid-2"><div class="form-group"><label class="form-label">Sesi</label><select class="form-select" name="session_name"><option ${sel(d.session_name,'Akad')}>Akad</option><option ${sel(d.session_name,'Resepsi')}>Resepsi</option><option ${sel(d.session_name,'Persiapan')}>Persiapan</option></select></div><div class="form-group"><label class="form-label">PIC / Panitia</label><input class="form-input" name="pic_name" value="${esc(d.pic_name||'')}" /></div></div><div class="grid-2"><div class="form-group"><label class="form-label">Jam Mulai</label><input class="form-input" type="time" name="start_time" value="${(d.start_time||'').slice(0,5)}" required /></div><div class="form-group"><label class="form-label">Jam Selesai</label><input class="form-input" type="time" name="end_time" value="${(d.end_time||'').slice(0,5)}" required /></div></div><div class="form-group"><label class="form-label">Lokasi</label><input class="form-input" name="location" value="${esc(d.location||'')}" /></div>${notesField}`]
@@ -2810,7 +2329,7 @@
         else if (state.modalType === 'seserahan') { table='seserahan'; payload={ item_name:v.item_name, item_type:v.item_type, brand_store:v.brand_store, estimated_price:Number(v.estimated_price), actual_price:Number(v.actual_price), notes:v.notes||'' }; if(!state.editId) payload.status='Belum Beli'; log=`${state.editId?'Mengubah':'Menambah'} seserahan: ${v.item_name}`; }
         else if (state.modalType === 'vendor') {
           table='vendors';
-          payload={ name:v.name, category_name:v.category_name, package_price:Number(v.package_price), wa_number:normalizeWa(v.wa_number), status:v.status, dp_due_date:v.dp_due_date||null, dp_amount:Number(v.dp_amount||0), final_due_date:v.final_due_date||null, final_amount:Number(v.final_amount||0), notes:v.notes||'' };
+          payload={ name:v.name, category_name:v.category_name, package_price:Number(v.package_price), wa_number:v.wa_number, status:v.status, dp_due_date:v.dp_due_date||null, dp_amount:Number(v.dp_amount||0), final_due_date:v.final_due_date||null, final_amount:Number(v.final_amount||0), notes:v.notes||'' };
           log=`${state.editId?'Mengubah':'Menambah'} vendor: ${v.name}`;
         }
         else if (state.modalType === 'guest') { table='guests'; payload={ name:v.name, side:v.side, invitation_type:v.invitation_type, pax_estimate:Number(v.pax_estimate), notes:v.notes||'' }; log=`${state.editId?'Mengubah':'Menambah'} tamu: ${v.name}`; }
@@ -2901,73 +2420,7 @@
     }
 
     injectMobileViewToggles();
-    // PRIVASI TABUNGAN & LINK LIHAT SAJA
-    function applyRole() {
-      const vendor = state.member?.role === 'VENDOR';
-      const tab = document.querySelector(`[onclick="switchSubtab('finance', 'savings', this)"]`);
-      if (tab) tab.classList.toggle('hidden', vendor && !!state.workspace.hide_savings_from_wo);
-    }
-
-    addEventListener('DOMContentLoaded', () => {
-      bindPasswordMatchCheck('authPassword', 'authPasswordConfirm', 'authPwMatchFeedback');
-      bindPasswordMatchCheck('newPassword', 'confirmNewPassword', 'profPwMatchFeedback');
-      init();
-    });
-  </script>
-  <script src="akses.js"></script>
-  <div id="privasiModal" class="hidden" role="dialog" aria-modal="true" aria-label="Kebijakan Privasi" style="position:fixed;inset:0;z-index:1100;background:rgba(15,35,30,.55);display:flex;align-items:center;justify-content:center;padding:12px">
-    <div style="background:var(--surface,#fff);border-radius:22px;width:100%;max-width:720px;height:min(88vh,760px);display:flex;flex-direction:column;overflow:hidden">
-      <iframe title="Kebijakan Privasi" style="flex:1;border:0;width:100%"></iframe>
-      <div style="padding:12px;border-top:1px solid var(--border)"><button type="button" class="btn btn-primary" style="width:100%">Tutup</button></div>
-    </div>
-  </div>
-  <script>
-    (() => {
-      const modal = document.getElementById('privasiModal'), bingkai = modal.querySelector('iframe'), tombol = modal.querySelector('button');
-      const tutup = () => modal.classList.add('hidden');
-      addEventListener('click', (e) => {
-        if (!e.target.closest('a[href="privasi.html"]')) return;
-        e.preventDefault();
-        if (!bingkai.getAttribute('src')) bingkai.src = 'privasi.html?popup';
-        modal.classList.remove('hidden'); tombol.focus();
-      });
-      tombol.onclick = tutup;
-      modal.onclick = (e) => { if (e.target === modal) tutup(); };
-      addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
-      // kotak persetujuan hanya wajib saat daftar
-      const atur = () => {
-        const daftar = authMode === 'register';
-        document.getElementById('setujuBox').classList.toggle('hidden', !daftar);
-        document.getElementById('setujuCek').required = daftar;
-      };
-      const asli = window.switchAuthTab;
-      window.switchAuthTab = (m) => { asli(m); atur(); };
-      atur();
-    })();
-  </script>
-  <script>
-    (() => {
-      const tab = document.querySelector(`[onclick="switchSubtab('profile', 'donasi', this)"]`);
-      const baris = tab.parentElement, akun = baris.querySelector('.subtab-btn'), samping = document.getElementById('sideDonasiBtn');
-      baris.classList.add('hidden'); // Donasi punya menu sendiri
-      const tandai = (aktif) => {
-        samping.style.background = aktif ? 'var(--emerald)' : '';
-        samping.style.color = aktif ? '#fff' : '';
-      };
-      const asli = window.showPage;
-      window.showPage = (target) => {
-        asli(target);
-        tandai(false);
-        if (target === 'profile') switchSubtab('profile', 'akun', akun);
-      };
-      window.openDonasi = () => {
-        showPage('profile');
-        switchSubtab('profile', 'donasi', tab);
-        tandai(true);
-        document.getElementById('topbarProfileBtn')?.classList.remove('active');
-        document.querySelectorAll('.bottom-nav .nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === 'menu'));
-      };
-    })();
+    init();
   </script>
 </body>
 </html>
